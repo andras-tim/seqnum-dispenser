@@ -1,0 +1,5 @@
+dist/
+cmd/seqnum-tray/*.syso
+win/winres/icon*.png
+mac/build/
+.bin/
