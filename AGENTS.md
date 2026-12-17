@@ -10,9 +10,10 @@ The repo is self-contained: its code, plans, decisions and agent notes all live 
 ```
 .claude/plans/       design plans, with the reasoning behind the decisions
 .claude/skills/      repo skills
-docs/                api, architecture, client config, release steps
-server/              Python package (pyproject.toml), Dockerfile, tests
+docs/                api, configuration, development (make targets), release
+server/              Python package (pyproject.toml), static web UI, Dockerfile, tests, web-tests
 clients/             Go module of the tray app; mac/ and win/ hold the per-OS packaging
+scripts/             repo-wide lint and release helpers
 ```
 
 Start with [.claude/plans/2026-12-17-seqnum-dispenser.md](.claude/plans/2026-12-17-seqnum-dispenser.md).
@@ -24,12 +25,23 @@ A number is never issued twice, under any race. Every change to the storage or t
 
 ## Running
 
-TODO (owner): fill in once the server and client skeletons exist (test, build and run commands).
+- `make` is the single entry point, locally and in CI; workflows under `.github/workflows/` call only `make`
+  targets, never a tool directly. Targets and toolchains: [docs/development.md](docs/development.md).
+- `make check` before every commit that touches code; `make smoke` when the server, the API or the client changes.
+- Everything `make` runs is local and safe to run freely (tests, builds, Docker images tagged `:dev`). A push, a tag
+  or a release, and `make image-push` / `release-publish`, need the owner's explicit request.
+- The macOS client (cgo, AppKit) builds and runs only on a Mac: CI's macOS job is its check. Local Go older than
+  `clients/go.mod` falls back to the `golang` Docker image by itself.
+- Releases: [docs/release.md](docs/release.md), only when the owner asks.
 
 ## Commit conventions
 
 See the `commit-messages` skill: `<area>: Subject`, brief bullet-list bodies, referencing the patch a fix regresses.
 No `Co-Authored-By` or similar trailers.
+
+**Consolidate before every push:** fold each fixup and follow-up into the commit it fixes or extends (a step a later
+commit replaces goes too), so the pushed history holds one commit per topic and component. A fold into an already
+pushed commit needs a force push: ask the owner first.
 
 ## Docs
 
