@@ -1,5 +1,5 @@
 # Server component: Python package + static web UI. Every tool runs through a target here.
-.PHONY: setup lint format format-check typecheck test web-lint web-format web-format-check web-test check image image-push smoke clean
+.PHONY: dev-up dev-down setup lint format format-check typecheck test web-lint web-format web-format-check web-test check image image-push smoke clean
 
 PYTHON ?= python3.14
 VENV := .venv
@@ -66,6 +66,17 @@ image-push:
 # The built image answers on /api/health and issues a number.
 smoke: image
 	./scripts/smoke-image.sh $(IMAGE)
+
+# A local test server at http://127.0.0.1:$(DEV_PORT)/seqnum/, its data on the seqnum-dev volume.
+DEV_PORT ?= 8086
+dev-up: image
+	docker rm -f seqnum-dev >/dev/null 2>&1 || true
+	docker run -d --name seqnum-dev -p 127.0.0.1:$(DEV_PORT):8000 -v seqnum-dev:/data --read-only --tmpfs /tmp \
+		-e TZ=Europe/Budapest -e SEQNUM_ROOT_PATH=/seqnum $(IMAGE)
+	@echo "http://127.0.0.1:$(DEV_PORT)/seqnum/"
+
+dev-down:
+	docker rm -f seqnum-dev
 
 clean:
 	rm -rf $(VENV) node_modules .pytest_cache .ruff_cache src/*.egg-info
