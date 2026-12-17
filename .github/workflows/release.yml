@@ -1,0 +1,84 @@
+name: Release
+
+# A release is an annotated tag vX.Y.Z; its message is the changelog of the GitHub release.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make release-check TAG="${GITHUB_REF_NAME}"
+
+  image:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: make -C server image-push IMAGE_REPO="ghcr.io/${GITHUB_REPOSITORY}/server" TAG="${GITHUB_REF_NAME}"
+
+  windows:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: clients/go.mod
+          cache-dependency-path: clients/go.sum
+      - run: make -C clients dist-windows VERSION="${GITHUB_REF_NAME}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: clients/dist/seqnum-tray-windows-amd64.zip
+
+  mac:
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: clients/go.mod
+          cache-dependency-path: clients/go.sum
+      - run: make -C clients dist-mac VERSION="${GITHUB_REF_NAME}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac
+          path: clients/dist/seqnum-tray-macos-universal.zip
+
+  publish:
+    needs: [image, windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # actions/checkout turns the tag into a lightweight one; fetch the annotated tag for its message
+      - run: git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - run: make release-publish TAG="${GITHUB_REF_NAME}" ASSETS_DIR=dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
