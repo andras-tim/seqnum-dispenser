@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Sequence numbers</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Sequence numbers</h1>
+      <p id="filter" hidden>
+        Numbers of <strong id="filter-user"></strong> &middot; <a href="./">everyone</a>
+      </p>
+    </header>
+    <main>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Number</th>
+            <th scope="col">Time</th>
+            <th scope="col">User</th>
+            <th scope="col">Machine</th>
+            <th scope="col">IP address</th>
+            <th scope="col">Client</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="status" role="status"></p>
+      <nav aria-label="Pages">
+        <button type="button" id="prev">&larr; Newer</button>
+        <span id="page"></span>
+        <button type="button" id="next">Older &rarr;</button>
+      </nav>
+    </main>
+  </body>
+</html>
