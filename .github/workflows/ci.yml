@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: make -C server setup
+      - run: make -C server check
+      - run: make -C server smoke
+
+  clients:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # git describe for the version
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: clients/go.mod
+          cache-dependency-path: clients/go.sum
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: make -C clients check
+      - run: make -C server setup
+      - run: make -C clients smoke
+      - run: make -C clients dist-windows
+      - uses: actions/upload-artifact@v7
+        with:
+          name: seqnum-tray-windows
+          path: clients/dist/seqnum-tray-windows-amd64.zip
+
+  clients-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: clients/go.mod
+          cache-dependency-path: clients/go.sum
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      # vet and staticcheck on the Mac also cover the cgo (AppKit, UserNotifications) code
+      - run: make -C clients lint test
+      - run: make -C clients dist-mac
+      - run: make -C server setup
+      - run: make -C clients smoke-mac
+      - uses: actions/upload-artifact@v7
+        with:
+          name: seqnum-tray-macos
+          path: clients/dist/seqnum-tray-macos-universal.zip
