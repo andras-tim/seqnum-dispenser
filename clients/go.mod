@@ -1,0 +1,14 @@
+module github.com/andras-tim/seqnum-dispenser/clients
+
+go 1.26.0
+
+require (
+	fyne.io/systray v1.12.2
+	git.sr.ht/~jackmordaunt/go-toast/v2 v2.0.3
+	golang.org/x/sys v0.51.0
+)
+
+require (
+	github.com/go-ole/go-ole v1.3.0 // indirect
+	github.com/godbus/dbus/v5 v5.1.0 // indirect
+)
