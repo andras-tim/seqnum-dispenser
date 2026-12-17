@@ -227,3 +227,26 @@ sequenceDiagram
 
 - An eye-candy chart in the web UI from the `counter` rows (numbers issued per year), which are never deleted; e.g.
   a `GET /api/years` endpoint.
+
+## 8. Implementation notes (2026-12-17)
+
+What changed against the design while building it, and why:
+
+- **Python 3.14, hatchling:** the same toolchain as the owner's other Python repos (ruff, black, ty, pytest);
+  setuptools in a 3.14 venv failed on the removed stdlib `distutils`, hatchling needs no workaround. The test client
+  uses `httpx2` (Starlette deprecates `httpx` for its TestClient).
+- **`SEQNUM_ROOT_PATH` mounts the app** under the prefix instead of only labelling it (FastAPI `root_path`), so the
+  container works at `/seqnum/` with or without a reverse proxy; `/` and the bare prefix redirect.
+- **Web UI checks:** eslint, prettier, html-validate (with its prettier preset) as dev tools in `server/package.json`;
+  the page helpers live in `static/lib.js` so `node --test` covers them without a browser. No e2e test of the page.
+- **Client:**
+  - Windows toasts with `go-toast` v2 (WinRT; it registers the AppUserModelID under HKCU itself, so no Start menu
+    shortcut is needed; PowerShell only as its fallback). The clipboard is plain Win32, no library.
+  - The icon (a `#`) is drawn in Go, so the repo has no binary images; the Windows `.ico` and the macOS `.icns` are
+    generated at build time.
+  - One retry with the same `Idempotency-Key` on a network error or a 5xx: it cannot get a second number.
+  - A CLI mode (`-new`, `-history`) for scripts and for the smoke test against the real server.
+- **Go toolchain:** Go 1.26 (the latest `golang.org/x/sys` needs it); `clients/scripts/go.sh` uses the `golang` Docker
+  image when the local Go is older.
+- **Not tested automatically:** the tray menu itself and the OS notifications; CI builds the macOS bundle and runs its
+  binary's CLI mode on a macOS runner.
