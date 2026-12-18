@@ -38,6 +38,8 @@ type Controller struct {
 	Timeout  time.Duration
 	Location *time.Location // for the menu labels; nil = local time
 	Text     i18n.Messages
+	// FormatTime is the OS's date and time format; nil or "" falls back to Text.Date.
+	FormatTime func(time.Time) string
 
 	mu     sync.Mutex
 	busy   bool
@@ -52,8 +54,8 @@ func (c *Controller) ctx() (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.Background(), t)
 }
 
-// Label is a number's menu text: "2026-0042   Dec 17 10:42".
-func Label(i api.Issued, loc *time.Location, text i18n.Messages) string {
+// Label is a number's menu text, e.g. "2026-0042   December 17, 2026 at 10:42".
+func Label(i api.Issued, loc *time.Location, format func(time.Time) string) string {
 	t := i.Time()
 	if t.IsZero() {
 		return i.Number
@@ -61,7 +63,7 @@ func Label(i api.Issued, loc *time.Location, text i18n.Messages) string {
 	if loc == nil {
 		loc = time.Local
 	}
-	return fmt.Sprintf("%s   %s", i.Number, text.Date(t.In(loc)))
+	return fmt.Sprintf("%s   %s", i.Number, format(t.In(loc)))
 }
 
 // retryable: the request may not have reached the server, so the same idempotency key may try again.
@@ -142,11 +144,20 @@ func (c *Controller) Refresh() error {
 	return nil
 }
 
+func (c *Controller) format(t time.Time) string {
+	if c.FormatTime != nil {
+		if s := c.FormatTime(t); s != "" {
+			return s
+		}
+	}
+	return c.Text.Date(t)
+}
+
 func (c *Controller) showRecent() {
 	c.mu.Lock()
 	labels := make([]string, len(c.recent))
 	for i, it := range c.recent {
-		labels[i] = Label(it, c.Location, c.Text)
+		labels[i] = Label(it, c.Location, c.format)
 	}
 	c.mu.Unlock()
 	c.View.SetRecent(labels)

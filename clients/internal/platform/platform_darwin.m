@@ -49,3 +49,11 @@ char *seqnum_languages(void) {
   NSString *list = [[NSLocale preferredLanguages] componentsJoinedByString:@","];
   return strdup([list UTF8String]);
 }
+
+char *seqnum_format_time(double unix_seconds) {
+  NSDateFormatter *f = [[NSDateFormatter alloc] init];
+  f.dateStyle = NSDateFormatterLongStyle;
+  f.timeStyle = NSDateFormatterShortStyle;
+  NSString *text = [f stringFromDate:[NSDate dateWithTimeIntervalSince1970:unix_seconds]];
+  return strdup([text UTF8String]);
+}
