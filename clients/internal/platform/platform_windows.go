@@ -16,7 +16,7 @@ import (
 // Fixed: Windows routes a click on our toasts back to this COM activator id.
 const activationGUID = "{6C1F7A4E-2D8B-4F3A-9E51-7B0C2D4A8E13}"
 
-var appName = "Sequence numbers"
+var appName = "Sequence numbers" // replaced by Init with the name in the UI language
 
 func initPlatform(name string) error {
 	appName = name
@@ -90,4 +90,12 @@ func openURL(url string) error {
 func osVersion() string {
 	v := windows.RtlGetVersion()
 	return fmt.Sprintf("Windows %d.%d.%d", v.MajorVersion, v.MinorVersion, v.BuildNumber)
+}
+
+func languages() []string {
+	tags, err := windows.GetUserPreferredUILanguages(windows.MUI_LANGUAGE_NAME)
+	if err != nil {
+		return nil
+	}
+	return tags
 }

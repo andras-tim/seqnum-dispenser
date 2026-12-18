@@ -8,6 +8,7 @@ import (
 	"fyne.io/systray"
 
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/api"
+	"github.com/andras-tim/seqnum-dispenser/clients/internal/i18n"
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/icon"
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/platform"
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/tray"
@@ -17,6 +18,7 @@ const refreshEvery = 5 * time.Minute
 
 // menuView adapts the systray menu to tray.View.
 type menuView struct {
+	text   i18n.Messages
 	status *systray.MenuItem
 	recent [tray.RecentCount]*systray.MenuItem
 }
@@ -45,9 +47,9 @@ func (v *menuView) SetStatus(text string) {
 
 func (v *menuView) SetBusy(busy bool) {
 	if busy {
-		systray.SetTooltip(appName + ": asking for a number...")
+		systray.SetTooltip(v.text.T(i18n.AppName) + ": " + v.text.T(i18n.TooltipBusy))
 	} else {
-		systray.SetTooltip(appName + ": click for a new number")
+		systray.SetTooltip(v.text.T(i18n.AppName) + ": " + v.text.T(i18n.TooltipIdle))
 	}
 }
 
@@ -67,29 +69,29 @@ func setIcon(style icon.Style) {
 	}
 }
 
-func runTray(client *api.Client, cfgErr error) {
-	systray.Run(func() { onReady(client, cfgErr) }, func() {})
+func runTray(client *api.Client, cfgErr error, text i18n.Messages) {
+	systray.Run(func() { onReady(client, cfgErr, text) }, func() {})
 }
 
-func onReady(client *api.Client, cfgErr error) {
+func onReady(client *api.Client, cfgErr error, text i18n.Messages) {
 	setIcon(icon.Light)
 	systray.SetTitle("")
-	view := &menuView{}
+	view := &menuView{text: text}
 	view.status = systray.AddMenuItem("", "")
 	view.status.Disable()
 	view.status.Hide()
 	for i := range view.recent {
-		view.recent[i] = systray.AddMenuItem("", "Copy this number again")
+		view.recent[i] = systray.AddMenuItem("", text.T(i18n.CopyAgainHint))
 		view.recent[i].Hide()
 	}
 	systray.AddSeparator()
-	newItem := systray.AddMenuItem("New number", "Get a new number and copy it")
-	openItem := systray.AddMenuItem("Open history", "All numbers in the browser")
+	newItem := systray.AddMenuItem(text.T(i18n.NewNumber), text.T(i18n.NewNumberHint))
+	openItem := systray.AddMenuItem(text.T(i18n.OpenHistory), text.T(i18n.OpenHint))
 	systray.AddSeparator()
-	quitItem := systray.AddMenuItem("Quit", "")
+	quitItem := systray.AddMenuItem(text.T(i18n.Quit), "")
 	view.SetBusy(false)
 
-	ctrl := &tray.Controller{Numbers: client, Platform: platform.Native{}, View: view}
+	ctrl := &tray.Controller{Numbers: client, Platform: platform.Native{}, View: view, Text: text}
 	if cfgErr != nil {
 		view.SetStatus(cfgErr.Error())
 		newItem.Disable()

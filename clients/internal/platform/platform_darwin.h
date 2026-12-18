@@ -4,5 +4,7 @@
 void seqnum_notify_init(void);
 void seqnum_notify(const char *title, const char *body);
 int seqnum_copy_text(const char *text);
+// The preferred languages, comma separated; the caller frees it.
+char *seqnum_languages(void);
 
 #endif

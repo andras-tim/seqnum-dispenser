@@ -4,6 +4,7 @@ package platform
 
 import (
 	"errors"
+	"os"
 	"os/exec"
 	"runtime"
 	"strings"
@@ -34,6 +35,20 @@ func copyText(text string) error {
 
 func openURL(url string) error {
 	return exec.Command("xdg-open", url).Start()
+}
+
+// POSIX order: LANGUAGE (a colon list), then LC_ALL, LC_MESSAGES, LANG.
+func languages() []string {
+	var tags []string
+	if v := os.Getenv("LANGUAGE"); v != "" {
+		tags = append(tags, strings.Split(v, ":")...)
+	}
+	for _, name := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
+		if v := os.Getenv(name); v != "" {
+			tags = append(tags, v)
+		}
+	}
+	return tags
 }
 
 func osVersion() string {

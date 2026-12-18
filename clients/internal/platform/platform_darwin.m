@@ -3,6 +3,8 @@
 #import <Cocoa/Cocoa.h>
 #import <UserNotifications/UserNotifications.h>
 
+#include <string.h>
+
 #include "platform_darwin.h"
 
 // Shows our banners also while the app is active: a menu bar app becomes active when its menu is clicked.
@@ -41,4 +43,9 @@ int seqnum_copy_text(const char *text) {
   NSPasteboard *pb = [NSPasteboard generalPasteboard];
   [pb clearContents];
   return [pb setString:[NSString stringWithUTF8String:text] forType:NSPasteboardTypeString] ? 1 : 0;
+}
+
+char *seqnum_languages(void) {
+  NSString *list = [[NSLocale preferredLanguages] componentsJoinedByString:@","];
+  return strdup([list UTF8String]);
 }

@@ -43,6 +43,12 @@ func openURL(url string) error {
 	return exec.Command("open", url).Run()
 }
 
+func languages() []string {
+	c := C.seqnum_languages()
+	defer C.free(unsafe.Pointer(c))
+	return strings.Split(C.GoString(c), ",")
+}
+
 func osVersion() string {
 	out, err := exec.Command("sw_vers", "-productVersion").Output()
 	if err != nil {

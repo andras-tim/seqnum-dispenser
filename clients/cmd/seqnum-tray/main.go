@@ -14,14 +14,13 @@ import (
 
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/api"
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/config"
+	"github.com/andras-tim/seqnum-dispenser/clients/internal/i18n"
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/platform"
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/tray"
 )
 
 // version is set at build time: -ldflags "-X main.version=..."
 var version = "dev"
-
-const appName = "Sequence numbers"
 
 func main() {
 	configPath := flag.String("config", envOr("SEQNUM_CONFIG", config.DefaultPath()), "config file")
@@ -42,16 +41,17 @@ func main() {
 		UserAgent: platform.UserAgent(version),
 		HTTP:      nil,
 	}
+	text := i18n.For(platform.Languages())
 	switch {
 	case *once:
 		os.Exit(runNew(client, cfgErr))
 	case *history:
-		os.Exit(runHistory(client, cfgErr))
+		os.Exit(runHistory(client, cfgErr, text))
 	}
-	if err := platform.Init(appName); err != nil {
+	if err := platform.Init(text.T(i18n.AppName)); err != nil {
 		log.Printf("notifications: %v", err)
 	}
-	runTray(client, cfgErr)
+	runTray(client, cfgErr, text)
 }
 
 func envOr(name, fallback string) string {
@@ -77,7 +77,7 @@ func runNew(client *api.Client, cfgErr error) int {
 	return 0
 }
 
-func runHistory(client *api.Client, cfgErr error) int {
+func runHistory(client *api.Client, cfgErr error, text i18n.Messages) int {
 	if cfgErr != nil {
 		fmt.Fprintln(os.Stderr, cfgErr)
 		return 2
@@ -90,7 +90,7 @@ func runHistory(client *api.Client, cfgErr error) int {
 		return 1
 	}
 	for _, it := range h.Items {
-		fmt.Println(tray.Label(it, nil))
+		fmt.Println(tray.Label(it, nil, text))
 	}
 	return 0
 }
