@@ -250,7 +250,9 @@ What changed against the design while building it, and why:
     a review shows the rendered result; `icons-check` keeps them in step with the masters.
   - One retry with the same `Idempotency-Key` on a network error or a 5xx: it cannot get a second number.
   - A CLI mode (`-new`, `-history`) for scripts and for the smoke test against the real server.
-- **Go toolchain:** Go 1.26 (the latest `golang.org/x/sys` needs it); `clients/scripts/go.sh` uses the `golang` Docker
-  image when the local Go is older.
+- **Go toolchain:** the latest Go release (`go` in `clients/go.mod`, CI takes its newest patch) for every build but
+  the macOS 10.13 one, which needs Go 1.20 (`go.legacy.mod`). Go 1.27 needs macOS 13: every Mac but the 10.13 ones
+  runs 13 or later, and those take the legacy build. `clients/scripts/go.sh` uses the `golang` Docker image when the
+  local Go is older.
 - **Not tested automatically:** the tray menu itself and the OS notifications; CI builds the macOS bundle and runs its
   binary's CLI mode on a macOS runner.

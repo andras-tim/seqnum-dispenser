@@ -40,6 +40,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: clients/go.mod
+          check-latest: true
           cache-dependency-path: clients/go.sum
       - run: make -C clients dist-windows VERSION="${GITHUB_REF_NAME}"
       - uses: actions/upload-artifact@v7
@@ -57,6 +58,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: clients/go.mod
+          check-latest: true
           cache-dependency-path: clients/go.sum
       - run: make -C clients dist-mac VERSION="${GITHUB_REF_NAME}"
       - uses: actions/upload-artifact@v7

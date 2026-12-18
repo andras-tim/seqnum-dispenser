@@ -67,7 +67,7 @@ dist-mac: build-mac
 	cd $(DIST)/mac && rm -f ../seqnum-tray-macos-universal.zip && \
 		ditto -c -k --keepParent "Seqnum Tray.app" ../seqnum-tray-macos-universal.zip
 
-# macOS 10.13+ (Intel): Go 1.20 and go.legacy.mod; newer Go needs macOS 12
+# macOS 10.13+ (Intel): Go 1.20 and go.legacy.mod; newer Go needs macOS 13
 build-mac-legacy:
 	LEGACY=1 ./mac/build-app.sh "$(VERSION)" "$(DIST)/mac-legacy"
 

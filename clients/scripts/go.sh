@@ -13,7 +13,7 @@ case "${1:-}" in
         ;;
 esac
 want=$(sed -n 's/^go \([0-9]*\.[0-9]*\).*/\1/p' "$(dirname "$0")/../go.mod")
-image="golang:${GO_VERSION:-${GO_DOCKER_VERSION:-1.26}}"
+image="golang:${GO_VERSION:-${GO_DOCKER_VERSION:-$want}}"
 if command -v go >/dev/null 2>&1; then
     have=$(go env GOVERSION 2>/dev/null | sed 's/^go\([0-9]*\.[0-9]*\).*/\1/')
     if [ -n "${GO_VERSION:-}" ]; then

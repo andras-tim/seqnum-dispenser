@@ -4,7 +4,8 @@
 //	genicons <repo root>         write the files
 //	genicons -check <repo root>  fail when a committed file differs from what the masters give
 //
-// The renderer is pure Go, so the output is the same on every machine of one architecture.
+// The renderer is pure Go, so the pixels are the same on every machine of one architecture. The check compares
+// pixels, not bytes: the PNG encoder of another Go release may compress the same image differently.
 package main
 
 import (
@@ -12,6 +13,7 @@ import (
 	"flag"
 	"fmt"
 	"image"
+	"image/draw"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -41,7 +43,7 @@ func outputs() []output {
 	return append(outs, output{static + "favicon.svg", "light", 0}, output{static + "favicon.png", "light", 32})
 }
 
-func render(svg []byte, size int) ([]byte, error) {
+func render(svg []byte, size int) (*image.NRGBA, error) {
 	icon, err := oksvg.ReadIconStream(bytes.NewReader(svg), oksvg.StrictErrorMode)
 	if err != nil {
 		return nil, err
@@ -55,11 +57,31 @@ func render(svg []byte, size int) ([]byte, error) {
 	img := image.NewRGBA(image.Rect(0, 0, size, size))
 	scanner := rasterx.NewScannerGV(size, size, img, img.Bounds())
 	icon.Draw(rasterx.NewDasher(size, size, scanner), 1)
-	var buf bytes.Buffer
-	if err := png.Encode(&buf, img); err != nil {
-		return nil, err
+	return toNRGBA(img), nil
+}
+
+func toNRGBA(src image.Image) *image.NRGBA {
+	img := image.NewNRGBA(src.Bounds())
+	draw.Draw(img, img.Bounds(), src, src.Bounds().Min, draw.Src)
+	return img
+}
+
+// same reports whether a committed file holds the wanted content: the same bytes for the SVG copy, the same
+// pixels for a PNG.
+func same(path string, svg []byte, img *image.NRGBA) bool {
+	have, err := os.ReadFile(path)
+	if err != nil {
+		return false
 	}
-	return buf.Bytes(), nil
+	if img == nil {
+		return bytes.Equal(have, svg)
+	}
+	decoded, err := png.Decode(bytes.NewReader(have))
+	if err != nil {
+		return false
+	}
+	got := toNRGBA(decoded)
+	return got.Rect == img.Rect && bytes.Equal(got.Pix, img.Pix)
 }
 
 func run(root string, check bool) error {
@@ -69,19 +91,30 @@ func run(root string, check bool) error {
 		if err != nil {
 			return err
 		}
-		data := svg
+		var img *image.NRGBA
 		if out.size > 0 {
-			if data, err = render(svg, out.size); err != nil {
+			if img, err = render(svg, out.size); err != nil {
 				return fmt.Errorf("%s.svg: %w", out.master, err)
 			}
 		}
 		path := filepath.Join(root, out.path)
 		if check {
-			if have, err := os.ReadFile(path); err != nil || !bytes.Equal(have, data) {
+			if !same(path, svg, img) {
 				fmt.Fprintf(os.Stderr, "stale: %s\n", out.path)
 				stale++
 			}
 			continue
+		}
+		if same(path, svg, img) {
+			continue // keep the file: a new encoder would only change its bytes
+		}
+		data := svg
+		if img != nil {
+			var buf bytes.Buffer
+			if err := png.Encode(&buf, img); err != nil {
+				return err
+			}
+			data = buf.Bytes()
 		}
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return err

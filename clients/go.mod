@@ -1,6 +1,6 @@
 module github.com/andras-tim/seqnum-dispenser/clients
 
-go 1.26.0
+go 1.27
 
 require (
 	fyne.io/systray v1.12.2
