@@ -72,3 +72,28 @@ jobs:
         with:
           name: seqnum-tray-macos
           path: clients/dist/seqnum-tray-macos-universal.zip
+
+  # macOS 10.13+ (Intel): Go 1.20, go.legacy.mod; the x86_64 binary runs under Rosetta on the arm64 runner
+  clients-mac-legacy:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.20"
+          cache-dependency-path: clients/go.legacy.sum
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: make -C clients dist-mac-legacy
+      - run: make -C server setup
+      - run: make -C clients smoke-mac-legacy
+      - uses: actions/upload-artifact@v7
+        with:
+          name: seqnum-tray-macos-legacy
+          path: clients/dist/seqnum-tray-macos-legacy-x86_64.zip

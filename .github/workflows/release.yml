@@ -64,8 +64,25 @@ jobs:
           name: mac
           path: clients/dist/seqnum-tray-macos-universal.zip
 
+  mac-legacy:
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.20"
+          cache-dependency-path: clients/go.legacy.sum
+      - run: make -C clients dist-mac-legacy VERSION="${GITHUB_REF_NAME}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac-legacy
+          path: clients/dist/seqnum-tray-macos-legacy-x86_64.zip
+
   publish:
-    needs: [image, windows, mac]
+    needs: [image, windows, mac, mac-legacy]
     runs-on: ubuntu-latest
     permissions:
       contents: write

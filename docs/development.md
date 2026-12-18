@@ -5,7 +5,7 @@ Every tool runs through `make`, locally and in CI: the top-level targets run eac
 | Target | What it runs |
 |---|---|
 | `make setup` | the server's `.venv` (Python 3.14) and `node_modules` (web UI dev tools) |
-| `make check` | everything below except `smoke` |
+| `make check` | everything below except `smoke`, plus the clients' Go 1.20 build check (`check-legacy`) |
 | `make lint` | shellcheck + actionlint; ruff, eslint, html-validate; go vet + staticcheck (host and Windows) |
 | `make format` / `format-check` | black + ruff isort, prettier; gofmt |
 | `make typecheck` | ty |
@@ -13,8 +13,8 @@ Every tool runs through `make`, locally and in CI: the top-level targets run eac
 | `make smoke` | the server's Docker image issues a number; the client binary (CLI mode) against the real server |
 | `make build` | the client for Linux (development) and Windows |
 
-Per component: `make -C server <target>`, `make -C clients <target>`. `make -C clients dist-mac` and `smoke-mac` run on
-a Mac only (cgo with AppKit); CI builds and tests them on a macOS runner.
+Per component: `make -C server <target>`, `make -C clients <target>`. `make -C clients dist-mac`, `dist-mac-legacy` and
+their `smoke-` targets run on a Mac only (cgo with AppKit); CI builds and tests them on a macOS runner.
 
 ## Toolchains
 
