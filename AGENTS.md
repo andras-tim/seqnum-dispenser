@@ -23,6 +23,14 @@ Start with [.claude/plans/2026-12-17-seqnum-dispenser.md](.claude/plans/2026-12-
 A number is never issued twice, under any race. Every change to the storage or the issue path keeps the race test
 (`server/tests`) green and passing against two processes on one database file.
 
+## Translations
+
+The UIs speak English and Hungarian, picked from the OS settings (the web UI from the browser's languages, which follow
+the OS by default). The texts are flat i18next-style JSON files, `{{name}}` placeholders, one per language:
+`server/src/seqnum_dispenser/static/lang/` and `clients/internal/i18n/lang/`; each `lang/<lang>.json` is written in its
+own language, UTF-8. `en.json` is the fallback, and both `en.json` and `hu.json` are always complete: a new text goes
+into both in the same commit (the tests check the keys and the placeholders).
+
 ## Running
 
 - `make` is the single entry point, locally and in CI; workflows under `.github/workflows/` call only `make`

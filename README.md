@@ -5,6 +5,7 @@ with a small web UI, and a tray / menu bar client for macOS and Windows (left cl
 with a notification; right click: your latest numbers).
 
 - A number is never issued twice, under any race; `n` restarts every year.
+- English and Hungarian UI, from the OS settings.
 - No authentication: the user comes in `X-Remote-User`, the machine in the request, the client in `User-Agent`.
 
 | | |
