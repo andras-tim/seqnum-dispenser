@@ -1,0 +1,17 @@
+{
+  "title": "Sequence numbers",
+  "filter": "Numbers of {{user}}",
+  "everyone": "everyone",
+  "col_number": "Number",
+  "col_time": "Time",
+  "col_user": "User",
+  "col_host": "Machine",
+  "col_ip": "IP address",
+  "col_client": "Client",
+  "pages": "Pages",
+  "newer": "← Newer",
+  "older": "Older →",
+  "page": "Page {{page}} of {{pages}}",
+  "empty": "No numbers yet.",
+  "load_failed": "Could not load the history: {{error}}"
+}

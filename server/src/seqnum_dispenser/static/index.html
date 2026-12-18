@@ -10,30 +10,30 @@
   </head>
   <body>
     <header>
-      <h1>Sequence numbers</h1>
+      <h1 data-i18n="title">Sequence numbers</h1>
       <p id="filter" hidden>
-        Numbers of <strong id="filter-user"></strong> &middot; <a href="./">everyone</a>
+        <span id="filter-text"></span> &middot; <a href="./" data-i18n="everyone">everyone</a>
       </p>
     </header>
     <main>
       <table>
         <thead>
           <tr>
-            <th scope="col">Number</th>
-            <th scope="col">Time</th>
-            <th scope="col">User</th>
-            <th scope="col">Machine</th>
-            <th scope="col">IP address</th>
-            <th scope="col">Client</th>
+            <th scope="col" data-i18n="col_number">Number</th>
+            <th scope="col" data-i18n="col_time">Time</th>
+            <th scope="col" data-i18n="col_user">User</th>
+            <th scope="col" data-i18n="col_host">Machine</th>
+            <th scope="col" data-i18n="col_ip">IP address</th>
+            <th scope="col" data-i18n="col_client">Client</th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
       <p id="status" role="status"></p>
-      <nav aria-label="Pages">
-        <button type="button" id="prev">&larr; Newer</button>
+      <nav aria-label="Pages" data-i18n-aria-label="pages">
+        <button type="button" id="prev" data-i18n="newer">&larr; Newer</button>
         <span id="page"></span>
-        <button type="button" id="next">Older &rarr;</button>
+        <button type="button" id="next" data-i18n="older">Older &rarr;</button>
       </nav>
     </main>
   </body>
