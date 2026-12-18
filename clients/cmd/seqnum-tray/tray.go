@@ -2,6 +2,8 @@ package main
 
 import (
 	"log"
+	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
@@ -19,8 +21,8 @@ import (
 const (
 	refreshEvery = 5 * time.Minute
 	relabelEvery = time.Second // the relative times move on; the menu changes only when a label does
-	// the user may switch notifications on or off in the OS settings while the app runs
-	notifyCheckEvery = 5 * time.Second
+	// the OS has answered the first-start notification request by then
+	notifyOfferAfter = 10 * time.Second
 )
 
 // menuView adapts the systray menu to tray.View.
@@ -122,9 +124,7 @@ func onReady(client *api.Client, cfgErr error, text i18n.Messages) {
 	view.status = systray.AddMenuItem("", "")
 	view.status.Disable()
 	view.status.Hide()
-	notifyItem := systray.AddMenuItem(text.T(i18n.EnableNotify), text.T(i18n.EnableHint))
-	notifyItem.Hide()
-	go notifyLoop(notifyItem)
+	go offerNotifications(text)
 	for i := range view.recent {
 		view.recent[i] = systray.AddMenuItem("", text.T(i18n.CopyAgainHint))
 		view.recent[i].Hide()
@@ -173,29 +173,20 @@ func onReady(client *api.Client, cfgErr error, text i18n.Messages) {
 	}()
 }
 
-// notifyLoop shows the item only while the OS blocks the app's notifications; a click opens the settings page.
-func notifyLoop(item *systray.MenuItem) {
-	shown := false
-	check := func() {
-		if blocked := platform.NotificationsBlocked(); blocked != shown {
-			shown = blocked
-			if blocked {
-				item.Show()
-			} else {
-				item.Hide()
-			}
-		}
+// offerNotifications asks once per version, while the OS blocks the app's notifications, whether to open their
+// settings page; a user who keeps them off is not asked again until the next version.
+func offerNotifications(text i18n.Messages) {
+	time.Sleep(notifyOfferAfter)
+	if !platform.NotificationsBlocked() {
+		return
 	}
-	check()
-	ticker := time.NewTicker(notifyCheckEvery)
-	for {
-		select {
-		case <-ticker.C:
-			check()
-		case <-item.ClickedCh:
-			if err := platform.OpenNotificationSettings(); err != nil {
-				log.Printf("notification settings: %v", err)
-			}
+	dir, err := os.UserConfigDir()
+	if err != nil || !tray.OfferOnce(filepath.Join(dir, "seqnum-dispenser", "notifications-offered"), version) {
+		return
+	}
+	if platform.Confirm(text.T(i18n.NotifyOff), text.T(i18n.NotifyOffText), text.T(i18n.OpenSettings), text.T(i18n.Later)) {
+		if err := platform.OpenNotificationSettings(); err != nil {
+			log.Printf("notification settings: %v", err)
 		}
 	}
 }

@@ -11,7 +11,8 @@
 - `BUNDLE_ID` overrides the bundle identifier (default `io.github.seqnum-dispenser.tray`); notification permission is
   tied to it.
 - Notifications need the app bundle: macOS asks the user once at the first start. While the user has them denied
-  (macOS 10.14+), the menu shows "Turn on notifications...", which opens the app's page of the Notifications settings.
+  (macOS 10.14+), the app offers once per version, at a start, to open its page of the Notifications settings; a user
+  who keeps them off is not asked again until the next version.
 - `make dist-mac` / `dist-mac-legacy` also build an installer package (`mac/build-pkg.sh`) next to each zip: the
   app goes to `/Applications/Utilities` (a helper, not a front app; relocation off, so Installer never updates a copy
   elsewhere), its LaunchAgent to `/Library/LaunchAgents` (every GUI login), and a postinstall restarts it in the

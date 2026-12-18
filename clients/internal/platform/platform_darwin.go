@@ -39,6 +39,15 @@ func openNotificationSettings() error {
 	return nil
 }
 
+func confirm(title, text, yes, no string) bool {
+	ct, cx, cy, cn := C.CString(title), C.CString(text), C.CString(yes), C.CString(no)
+	defer C.free(unsafe.Pointer(ct))
+	defer C.free(unsafe.Pointer(cx))
+	defer C.free(unsafe.Pointer(cy))
+	defer C.free(unsafe.Pointer(cn))
+	return C.seqnum_confirm(ct, cx, cy, cn) != 0
+}
+
 func copyText(text string) error {
 	ct := C.CString(text)
 	defer C.free(unsafe.Pointer(ct))

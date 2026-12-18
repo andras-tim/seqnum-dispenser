@@ -7,6 +7,8 @@ void seqnum_notify(const char *title, const char *body);
 int seqnum_notifications_blocked(void);
 // Opens this app's page of the Notifications settings; 0 when it could not.
 int seqnum_open_notification_settings(void);
+// A modal alert with two buttons, on the main thread; 1 when the first one was chosen.
+int seqnum_confirm(const char *title, const char *text, const char *yes, const char *no);
 int seqnum_copy_text(const char *text);
 // The preferred languages, comma separated; the caller frees it.
 char *seqnum_languages(void);

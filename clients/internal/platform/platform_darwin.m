@@ -101,6 +101,27 @@ int seqnum_open_notification_settings(void) {
   return u && [[NSWorkspace sharedWorkspace] openURL:u] ? 1 : 0;
 }
 
+int seqnum_confirm(const char *title, const char *text, const char *yes, const char *no) {
+  NSString *t = [NSString stringWithUTF8String:title], *x = [NSString stringWithUTF8String:text];
+  NSString *y = [NSString stringWithUTF8String:yes], *n = [NSString stringWithUTF8String:no];
+  __block int chosen = 0;
+  void (^ask)(void) = ^{
+    [NSApp activateIgnoringOtherApps:YES];
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.messageText = t;
+    alert.informativeText = x;
+    [alert addButtonWithTitle:y];
+    [alert addButtonWithTitle:n];
+    chosen = [alert runModal] == NSAlertFirstButtonReturn ? 1 : 0;
+  };
+  if ([NSThread isMainThread]) {
+    ask();
+  } else {
+    dispatch_sync(dispatch_get_main_queue(), ask);
+  }
+  return chosen;
+}
+
 int seqnum_copy_text(const char *text) {
   NSPasteboard *pb = [NSPasteboard generalPasteboard];
   [pb clearContents];

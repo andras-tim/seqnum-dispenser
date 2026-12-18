@@ -59,6 +59,26 @@ func notificationsBlocked() bool {
 
 func openNotificationSettings() error { return openURL("ms-settings:notifications") }
 
+const (
+	mbYesNo         = 0x00000004
+	mbIconQuestion  = 0x00000020
+	mbSetForeground = 0x00010000
+	idYes           = 6
+)
+
+func confirm(title, text, _, _ string) bool {
+	t, err := windows.UTF16PtrFromString(title)
+	if err != nil {
+		return false
+	}
+	x, err := windows.UTF16PtrFromString(text)
+	if err != nil {
+		return false
+	}
+	r, _ := windows.MessageBox(0, x, t, mbYesNo|mbIconQuestion|mbSetForeground)
+	return r == idYes
+}
+
 var (
 	user32           = windows.NewLazySystemDLL("user32.dll")
 	kernel32         = windows.NewLazySystemDLL("kernel32.dll")

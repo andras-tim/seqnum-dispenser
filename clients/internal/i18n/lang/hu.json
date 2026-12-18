@@ -26,6 +26,8 @@
   "minutes_ago_other": "{{count}} perce",
   "hours_ago_one": "{{count}} órája",
   "hours_ago_other": "{{count}} órája",
-  "enable_notifications": "Értesítések bekapcsolása...",
-  "enable_notifications_hint": "Az app értesítései ki vannak kapcsolva a rendszerbeállításokban"
+  "notifications_off": "Az értesítések ki vannak kapcsolva",
+  "notifications_off_text": "A Sorszámok nem tudja jelezni az új sorszámokat. Megnyitod az értesítési beállításokat?",
+  "open_settings": "Beállítások megnyitása",
+  "later": "Később"
 }

@@ -205,6 +205,8 @@ func notificationsBlocked() bool { return false }
 
 func openNotificationSettings() error { return errors.New("no notification settings to open") }
 
+func confirm(string, string, string, string) bool { return false }
+
 func osVersion() string {
 	return runtime.GOOS
 }

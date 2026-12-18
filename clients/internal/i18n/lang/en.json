@@ -26,6 +26,8 @@
   "minutes_ago_other": "{{count}} minutes ago",
   "hours_ago_one": "{{count}} hour ago",
   "hours_ago_other": "{{count}} hours ago",
-  "enable_notifications": "Turn on notifications...",
-  "enable_notifications_hint": "Notifications of this app are off in the system settings"
+  "notifications_off": "Notifications are off",
+  "notifications_off_text": "Sequence numbers cannot tell you the new numbers. Open the notification settings?",
+  "open_settings": "Open Settings",
+  "later": "Later"
 }

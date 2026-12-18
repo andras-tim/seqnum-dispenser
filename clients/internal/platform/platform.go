@@ -46,6 +46,10 @@ func NotificationsBlocked() bool { return notificationsBlocked() }
 // OpenNotificationSettings opens the OS settings page where this app's notifications are turned back on.
 func OpenNotificationSettings() error { return openNotificationSettings() }
 
+// Confirm asks a yes / no question in a modal dialog and reports a yes; false where the OS has no dialog here.
+// On Windows the buttons are the system's own Yes and No.
+func Confirm(title, text, yes, no string) bool { return confirm(title, text, yes, no) }
+
 // UserAgent is the User-Agent of the tray app: seqnum-tray/<version> (<OS> <version>; <arch>).
 func UserAgent(version string) string {
 	return fmt.Sprintf("seqnum-tray/%s (%s; %s)", version, osVersion(), runtime.GOARCH)
