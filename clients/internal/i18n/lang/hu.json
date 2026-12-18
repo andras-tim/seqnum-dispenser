@@ -1,0 +1,21 @@
+{
+  "app_name": "Sorszámok",
+  "tooltip_idle": "kattints egy új sorszámért",
+  "tooltip_busy": "sorszám kérése...",
+  "copy_again_hint": "A sorszám újra a vágólapra",
+  "new_number": "Új sorszám",
+  "new_number_hint": "Új sorszám kérése és másolása",
+  "open_history": "Előzmények megnyitása",
+  "open_hint": "Az összes sorszám a böngészőben",
+  "quit": "Kilépés",
+  "busy": "már fut egy kérés",
+  "no_such_number": "nincs ilyen sorszám",
+  "request_failed": "Az utolsó kérés nem sikerült: {{error}}",
+  "no_new_number": "Nincs új sorszám",
+  "copied": "A vágólapra másolva.",
+  "not_copied": "Nincs a vágólapon: {{error}}",
+  "next_number": "Következő sorszám: {{number}}",
+  "unreachable": "A szerver nem érhető el: {{error}}",
+  "months": "jan. febr. márc. ápr. máj. jún. júl. aug. szept. okt. nov. dec.",
+  "date": "{{month}} {{day}}. {{time}}"
+}

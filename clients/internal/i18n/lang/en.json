@@ -1,0 +1,21 @@
+{
+  "app_name": "Sequence numbers",
+  "tooltip_idle": "click for a new number",
+  "tooltip_busy": "asking for a number...",
+  "copy_again_hint": "Copy this number again",
+  "new_number": "New number",
+  "new_number_hint": "Get a new number and copy it",
+  "open_history": "Open history",
+  "open_hint": "All numbers in the browser",
+  "quit": "Quit",
+  "busy": "a request is already running",
+  "no_such_number": "no such number",
+  "request_failed": "Last request failed: {{error}}",
+  "no_new_number": "No new number",
+  "copied": "Copied to the clipboard.",
+  "not_copied": "Not copied: {{error}}",
+  "next_number": "Next number: {{number}}",
+  "unreachable": "Cannot reach the server: {{error}}",
+  "months": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
+  "date": "{{month}} {{day}} {{time}}"
+}

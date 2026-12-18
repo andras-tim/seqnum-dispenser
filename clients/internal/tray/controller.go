@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/api"
+	"github.com/andras-tim/seqnum-dispenser/clients/internal/i18n"
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/platform"
 )
 
@@ -36,6 +37,7 @@ type Controller struct {
 	View     View
 	Timeout  time.Duration
 	Location *time.Location // for the menu labels; nil = local time
+	Text     i18n.Messages
 
 	mu     sync.Mutex
 	busy   bool
@@ -51,7 +53,7 @@ func (c *Controller) ctx() (context.Context, context.CancelFunc) {
 }
 
 // Label is a number's menu text: "2026-0042   Dec 17 10:42".
-func Label(i api.Issued, loc *time.Location) string {
+func Label(i api.Issued, loc *time.Location, text i18n.Messages) string {
 	t := i.Time()
 	if t.IsZero() {
 		return i.Number
@@ -59,7 +61,7 @@ func Label(i api.Issued, loc *time.Location) string {
 	if loc == nil {
 		loc = time.Local
 	}
-	return fmt.Sprintf("%s   %s", i.Number, t.In(loc).Format("Jan 2 15:04"))
+	return fmt.Sprintf("%s   %s", i.Number, text.Date(t.In(loc)))
 }
 
 // retryable: the request may not have reached the server, so the same idempotency key may try again.
@@ -77,7 +79,7 @@ func (c *Controller) NewNumber() (api.Issued, error) {
 	c.mu.Lock()
 	if c.busy {
 		c.mu.Unlock()
-		return api.Issued{}, errors.New("a request is already running")
+		return api.Issued{}, errors.New(c.Text.T(i18n.Busy))
 	}
 	c.busy = true
 	c.mu.Unlock()
@@ -102,16 +104,16 @@ func (c *Controller) NewNumber() (api.Issued, error) {
 		time.Sleep(time.Second)
 	}
 	if err != nil {
-		c.View.SetStatus("Last request failed: " + err.Error())
-		_ = c.Platform.Notify("No new number", err.Error())
+		c.View.SetStatus(c.Text.T(i18n.RequestFailed, "error", err.Error()))
+		_ = c.Platform.Notify(c.Text.T(i18n.NoNewNumber), err.Error())
 		return issued, err
 	}
 	c.View.SetStatus("")
-	body := "Copied to the clipboard."
+	body := c.Text.T(i18n.Copied)
 	if cerr := c.Platform.CopyText(issued.Number); cerr != nil {
-		body = "Not copied: " + cerr.Error()
+		body = c.Text.T(i18n.NotCopied, "error", cerr.Error())
 	}
-	_ = c.Platform.Notify("Next number: "+issued.Number, body)
+	_ = c.Platform.Notify(c.Text.T(i18n.NextNumber, "number", issued.Number), body)
 	c.mu.Lock()
 	c.recent = append([]api.Issued{issued}, c.recent...)
 	if len(c.recent) > RecentCount {
@@ -129,7 +131,7 @@ func (c *Controller) Refresh() error {
 	defer cancel()
 	h, err := c.Numbers.History(ctx, RecentCount)
 	if err != nil {
-		c.View.SetStatus("Cannot reach the server: " + err.Error())
+		c.View.SetStatus(c.Text.T(i18n.Unreachable, "error", err.Error()))
 		return err
 	}
 	c.View.SetStatus("")
@@ -144,7 +146,7 @@ func (c *Controller) showRecent() {
 	c.mu.Lock()
 	labels := make([]string, len(c.recent))
 	for i, it := range c.recent {
-		labels[i] = Label(it, c.Location)
+		labels[i] = Label(it, c.Location, c.Text)
 	}
 	c.mu.Unlock()
 	c.View.SetRecent(labels)
@@ -155,12 +157,12 @@ func (c *Controller) CopyRecent(i int) error {
 	c.mu.Lock()
 	if i < 0 || i >= len(c.recent) {
 		c.mu.Unlock()
-		return errors.New("no such number")
+		return errors.New(c.Text.T(i18n.NoSuchNumber))
 	}
 	number := c.recent[i].Number
 	c.mu.Unlock()
 	if err := c.Platform.CopyText(number); err != nil {
 		return err
 	}
-	return c.Platform.Notify(number, "Copied to the clipboard.")
+	return c.Platform.Notify(number, c.Text.T(i18n.Copied))
 }

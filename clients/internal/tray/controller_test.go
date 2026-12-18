@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/api"
+	"github.com/andras-tim/seqnum-dispenser/clients/internal/i18n"
 )
 
 type fakeNumbers struct {
@@ -83,7 +84,7 @@ func (v *fakeView) SetBusy(bool)              {}
 
 func setup() (*Controller, *fakeNumbers, *fakePlatform, *fakeView) {
 	n, p, v := &fakeNumbers{}, &fakePlatform{}, &fakeView{}
-	return &Controller{Numbers: n, Platform: p, View: v, Location: time.UTC}, n, p, v
+	return &Controller{Numbers: n, Platform: p, View: v, Location: time.UTC, Text: i18n.For(nil)}, n, p, v
 }
 
 func TestNewNumberCopiesAndNotifies(t *testing.T) {
@@ -207,7 +208,23 @@ func TestRefreshErrorShowsStatus(t *testing.T) {
 }
 
 func TestLabelWithoutTimeIsTheNumber(t *testing.T) {
-	if got := Label(api.Issued{Number: "2026-0001"}, nil); got != "2026-0001" {
+	if got := Label(api.Issued{Number: "2026-0001"}, nil, i18n.For(nil)); got != "2026-0001" {
 		t.Error(got)
+	}
+}
+
+func TestHungarianTexts(t *testing.T) {
+	c, _, p, _ := setup()
+	c.Text = i18n.For([]string{"hu-HU"})
+	got, err := c.NewNumber()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "Következő sorszám: " + got.Number + " | A vágólapra másolva."; p.notified[0] != want {
+		t.Errorf("notified %q, want %q", p.notified[0], want)
+	}
+	label := Label(got, time.UTC, c.Text)
+	if want := got.Number + "   jún. 1. 08:00"; label != want {
+		t.Errorf("label %q, want %q", label, want)
 	}
 }
