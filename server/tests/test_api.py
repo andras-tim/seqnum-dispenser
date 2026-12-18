@@ -106,6 +106,8 @@ def test_static_ui_is_served(client):
     assert "text/html" in resp.headers["content-type"]
     assert client.get("/app.js").status_code == 200
     assert client.get("/style.css").status_code == 200
+    assert client.get("/favicon.svg").headers["content-type"] == "image/svg+xml"
+    assert client.get("/favicon.png").headers["content-type"] == "image/png"
 
 
 def test_ui_files_are_revalidated(client):

@@ -242,8 +242,12 @@ What changed against the design while building it, and why:
 - **Client:**
   - Windows toasts with `go-toast` v2 (WinRT; it registers the AppUserModelID under HKCU itself, so no Start menu
     shortcut is needed; PowerShell only as its fallback). The clipboard is plain Win32, no library.
-  - The icon (a `#`) is drawn in Go, so the repo has no binary images; the Windows `.ico` and the macOS `.icns` are
-    generated at build time.
+  - The icon (a `#`) comes from SVG masters in `assets/logo/`, rendered by a pure Go renderer (oksvg, its own module
+    under `clients/tools/genicons`, so the Go 1.20 build does not need it) into committed PNG files: the tray,
+    the notifications, the app icons and the web favicon share one source. Drawing it in Go code (the first version)
+    kept the repo free of binary files, but every new user of the logo (the favicon, the notification popup) would
+    have needed its own drawing code. The PNG files are committed rather than built, so the builds need no renderer and
+    a review shows the rendered result; `icons-check` keeps them in step with the masters.
   - One retry with the same `Idempotency-Key` on a network error or a 5xx: it cannot get a second number.
   - A CLI mode (`-new`, `-history`) for scripts and for the smoke test against the real server.
 - **Go toolchain:** Go 1.26 (the latest `golang.org/x/sys` needs it); `clients/scripts/go.sh` uses the `golang` Docker

@@ -1,6 +1,6 @@
 # Client component: the Go tray app. Every tool runs through a target here.
 # GO runs the local toolchain when it is new enough, otherwise the golang Docker image.
-.PHONY: lint format format-check vet staticcheck test build build-linux build-windows build-mac dist-windows dist-mac build-mac-legacy dist-mac-legacy check-legacy smoke smoke-mac smoke-mac-legacy check clean
+.PHONY: icons icons-check lint format format-check vet staticcheck test build build-linux build-windows build-mac dist-windows dist-mac build-mac-legacy dist-mac-legacy check-legacy smoke smoke-mac smoke-mac-legacy check clean
 
 GO ?= ./scripts/go.sh
 STATICCHECK_VERSION := 2026.2.2
@@ -23,6 +23,14 @@ format-check:
 vet:
 	$(GO) vet ./...
 	GOOS=windows $(GO) vet ./...
+	$(GO) -C tools/genicons vet ./...
+
+# The image files rendered from ../assets/logo/*.svg; they are committed, icons-check fails on a stale one.
+icons:
+	$(GO) -C tools/genicons run . ../../..
+
+icons-check:
+	$(GO) -C tools/genicons run . -check ../../..
 
 # built for the host, then run for each target OS
 staticcheck:
@@ -32,7 +40,7 @@ staticcheck:
 test:
 	$(GO) test -count=1 ./...
 
-check: format-check lint test check-legacy build-linux build-windows
+check: format-check lint test icons-check check-legacy build-linux build-windows
 
 build: build-linux
 
@@ -41,7 +49,6 @@ build-linux:
 
 # Windows resources (icon, version info, DPI-aware manifest) are generated into cmd/seqnum-tray/*.syso first.
 build-windows:
-	$(GO) run ./cmd/genicons win/winres
 	cd cmd/seqnum-tray && ../../$(GO) run github.com/tc-hib/go-winres@$(GOWINRES_VERSION) make \
 		--in ../../win/winres/winres.json --arch amd64 \
 		--product-version $(WINVER) --file-version $(WINVER)

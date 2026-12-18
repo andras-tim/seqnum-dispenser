@@ -1,6 +1,6 @@
 # Top-level entry point: every target runs the same target in each component (server/, clients/).
 # CI calls only these targets (or a component's own), never a tool directly.
-.PHONY: setup lint lint-repo format format-check typecheck test check smoke build image release-check release-publish clean
+.PHONY: icons setup lint lint-repo format format-check typecheck test check smoke build image release-check release-publish clean
 
 setup:
 	$(MAKE) -C server setup
@@ -36,6 +36,10 @@ check: lint-repo
 smoke:
 	$(MAKE) -C server smoke
 	$(MAKE) -C clients smoke
+
+# the icon files from assets/logo/*.svg
+icons:
+	$(MAKE) -C clients icons
 
 build:
 	$(MAKE) -C clients build-linux build-windows

@@ -36,7 +36,7 @@ func TestGlyphHasInkAndTransparency(t *testing.T) {
 }
 
 func TestICOHeaderAndEntries(t *testing.T) {
-	sizes := []int{16, 32, 256}
+	sizes := []int{16, 32, 48}
 	data := ICO(Light, sizes...)
 	var header [3]uint16
 	if err := binary.Read(bytes.NewReader(data[:6]), binary.LittleEndian, &header); err != nil {
@@ -48,9 +48,6 @@ func TestICOHeaderAndEntries(t *testing.T) {
 	for i, s := range sizes {
 		entry := data[6+16*i : 6+16*(i+1)]
 		want := byte(s)
-		if s == 256 {
-			want = 0
-		}
 		if entry[0] != want || entry[1] != want {
 			t.Errorf("entry %d dims %d x %d", i, entry[0], entry[1])
 		}
@@ -58,6 +55,17 @@ func TestICOHeaderAndEntries(t *testing.T) {
 		offset := binary.LittleEndian.Uint32(entry[12:16])
 		if _, err := png.Decode(bytes.NewReader(data[offset : offset+size])); err != nil {
 			t.Errorf("entry %d: %v", i, err)
+		}
+	}
+}
+
+func TestEveryStyleAndSize(t *testing.T) {
+	for style := range names {
+		for _, size := range Sizes {
+			img := Image(size, style)
+			if b := img.Bounds(); b.Dx() != size || b.Dy() != size {
+				t.Errorf("%s-%d: size %v", names[style], size, b)
+			}
 		}
 	}
 }

@@ -10,6 +10,7 @@ The repo is self-contained: its code, plans, decisions and agent notes all live 
 ```
 .claude/plans/       design plans, with the reasoning behind the decisions
 .claude/skills/      repo skills
+assets/logo/         the logo masters (SVG); every icon and the favicon are rendered from them
 docs/                api, configuration, development (make targets), release
 server/              Python package (pyproject.toml), static web UI, Dockerfile, tests, web-tests
 clients/             Go module of the tray app; mac/ and win/ hold the per-OS packaging
@@ -30,6 +31,14 @@ the OS by default). The texts are flat i18next-style JSON files, `{{name}}` plac
 `server/src/seqnum_dispenser/static/lang/` and `clients/internal/i18n/lang/`; each `lang/<lang>.json` is written in its
 own language, UTF-8. `en.json` is the fallback, and both `en.json` and `hu.json` are always complete: a new text goes
 into both in the same commit (the tests check the keys and the placeholders).
+
+## Logo
+
+`assets/logo/*.svg` is the only source of the icons: `template` (the macOS menu bar), `light` (the tray, the
+notifications, the app icons, the favicon) and `error` (the tray after a failed request). After a change to a master,
+`make icons` renders the PNG files (and copies the favicon SVG), committed with the masters in one commit;
+`make check` fails on a stale one. oksvg supports a subset of SVG: plain paths, lines and shapes with
+fill and stroke attributes, no text, filters or CSS.
 
 ## Running
 
