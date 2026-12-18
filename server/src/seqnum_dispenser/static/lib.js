@@ -13,10 +13,12 @@ export function parseQuery(search) {
   const page = Number.parseInt(params.get("page") ?? "1", 10);
   const user = params.get("user");
   const sort = params.get("sort");
+  const lang = params.get("lang");
   return {
     user: user && /^[A-Za-z0-9._-]{1,64}$/.test(user) ? user : null,
     page: Number.isInteger(page) && page > 0 ? page : 1,
     sort: sort && SORT_KEYS.includes(sort.replace(/^-/, "")) ? sort : DEFAULT_SORT,
+    lang: LANGUAGES.includes(lang) ? lang : null,
   };
 }
 
@@ -39,11 +41,12 @@ export function historyUrl({ user, page, sort = DEFAULT_SORT }) {
 }
 
 /** The page link for a page state. */
-export function pageLink({ user, page, sort = DEFAULT_SORT }) {
+export function pageLink({ user, page, sort = DEFAULT_SORT, lang = null }) {
   const params = new URLSearchParams();
   if (user) params.set("user", user);
   if (page > 1) params.set("page", String(page));
   if (sort !== DEFAULT_SORT) params.set("sort", sort);
+  if (lang) params.set("lang", lang);
   const query = params.toString();
   return query ? `?${query}` : "./";
 }
