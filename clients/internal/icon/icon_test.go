@@ -8,7 +8,7 @@ import (
 )
 
 func TestPNGDecodes(t *testing.T) {
-	for _, style := range []Style{Template, Light, Error} {
+	for _, style := range []Style{Template, Color, Error} {
 		img, err := png.Decode(bytes.NewReader(PNG(32, style)))
 		if err != nil {
 			t.Fatal(err)
@@ -37,7 +37,7 @@ func TestGlyphHasInkAndTransparency(t *testing.T) {
 
 func TestICOHeaderAndEntries(t *testing.T) {
 	sizes := []int{16, 32, 48}
-	data := ICO(Light, sizes...)
+	data := ICO(Color, sizes...)
 	var header [3]uint16
 	if err := binary.Read(bytes.NewReader(data[:6]), binary.LittleEndian, &header); err != nil {
 		t.Fatal(err)

@@ -31,16 +31,16 @@ type output struct {
 
 func outputs() []output {
 	var outs []output
-	for _, style := range []string{"template", "light", "error"} {
+	for _, style := range []string{"template", "color", "error"} {
 		for _, size := range []int{16, 20, 24, 32, 48, 64} {
 			outs = append(outs, output{fmt.Sprintf("clients/internal/icon/png/%s-%d.png", style, size), style, size})
 		}
 	}
 	for _, size := range []int{16, 32, 48, 64, 128, 256, 512, 1024} {
-		outs = append(outs, output{fmt.Sprintf("clients/appicon/icon%d.png", size), "light", size})
+		outs = append(outs, output{fmt.Sprintf("clients/appicon/icon%d.png", size), "color", size})
 	}
 	static := "server/src/seqnum_dispenser/static/"
-	return append(outs, output{static + "favicon.svg", "light", 0}, output{static + "favicon.png", "light", 32})
+	return append(outs, output{static + "favicon.svg", "color", 0}, output{static + "favicon.png", "color", 32})
 }
 
 func render(svg []byte, size int) (*image.NRGBA, error) {
