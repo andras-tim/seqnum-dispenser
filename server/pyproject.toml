@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "seqnum-dispenser"
-version = "0.1.0"
+version = "0.2.0"
 description = "Hands out yearly document sequence numbers over HTTP and logs who got which"
 requires-python = ">=3.14"
 dependencies = [
