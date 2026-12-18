@@ -32,10 +32,8 @@ export function pageCount(total, size = PAGE_SIZE) {
   return Math.max(1, Math.ceil(total / size));
 }
 
-/** An ISO time as local date and time, e.g. "2026-12-17 10:42". */
-export function formatTime(iso, timeZone) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
+/** Calendar parts of a time in a time zone (undefined = the browser's). */
+function localParts(date, timeZone) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -43,10 +41,41 @@ export function formatTime(iso, timeZone) {
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
+    second: "2-digit",
     hourCycle: "h23",
   }).formatToParts(date);
   const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
-  return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+  return {
+    day: `${get("year")}-${get("month")}-${get("day")}`,
+    minute: `${get("hour")}:${get("minute")}`,
+    second: get("second"),
+  };
+}
+
+/**
+ * An ISO time as local ISO 8601 date and time, e.g. "2026-12-17 10:42" (with seconds: "2026-12-17 10:42:05").
+ * Not the OS's date format: a browser only knows its language's formats (Intl), not the OS date settings, so an
+ * Intl long date would look like neither.
+ */
+export function formatTime(iso, timeZone, { seconds = false } = {}) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const p = localParts(date, timeZone);
+  return `${p.day} ${p.minute}${seconds ? `:${p.second}` : ""}`;
+}
+
+/**
+ * A time of today relative to `now` ("just now", "5 minutes ago", "3 hours ago"); an older one as formatTime.
+ * The texts come from lang/<lang>.json.
+ */
+export function relativeTime(iso, now, texts, timeZone) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  if (localParts(date, timeZone).day !== localParts(now, timeZone).day) return formatTime(iso, timeZone);
+  const minutes = Math.max(0, Math.floor((now.getTime() - date.getTime()) / 60000));
+  if (minutes < 1) return translate(texts, "just_now");
+  if (minutes < 60) return translate(texts, "minutes_ago", { count: minutes });
+  return translate(texts, "hours_ago", { count: Math.floor(minutes / 60) });
 }
 
 /** The languages with a lang/<lang>.json; the first one is the fallback. */
@@ -61,8 +90,15 @@ export function pickLanguage(preferred, available = LANGUAGES) {
   return available[0];
 }
 
-/** A text with its `{{name}}` placeholders filled; a missing key shows itself. */
+/**
+ * A text with its `{{name}}` placeholders filled; a missing key shows itself. With a `count` it takes the i18next
+ * plural form `<key>_one` or `<key>_other` when the language has it.
+ */
 export function translate(texts, key, vars = {}) {
-  const text = texts?.[key] ?? key;
+  let text = texts?.[key];
+  if ("count" in vars) {
+    text = texts?.[`${key}_${vars.count === 1 ? "one" : "other"}`] ?? text;
+  }
+  text ??= key;
   return text.replace(/{{(\w+)}}/g, (whole, name) => (name in vars ? String(vars[name]) : whole));
 }

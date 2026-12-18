@@ -6,6 +6,7 @@ import {
   pageLink,
   parseQuery,
   pickLanguage,
+  relativeTime,
   translate,
 } from "./lib.js";
 
@@ -62,14 +63,24 @@ function userCell(username) {
   return td;
 }
 
+function timeCell(iso, now) {
+  const td = cell(relativeTime(iso, now, texts));
+  td.title = formatTime(iso, undefined, { seconds: true });
+  return td;
+}
+
+let shown = null;
+
 function render(data) {
+  shown = data;
+  const now = new Date();
   const rows = document.getElementById("rows");
   rows.replaceChildren(
     ...data.items.map((item) => {
       const tr = document.createElement("tr");
       tr.append(
         cell(item.number, "number"),
-        cell(formatTime(item.issued_at)),
+        timeCell(item.issued_at, now),
         userCell(item.username),
         cell(item.host),
         cell(item.remote_addr),
@@ -102,3 +113,5 @@ async function load() {
 }
 
 load();
+// the relative times move on
+setInterval(() => shown && render(shown), 60000);

@@ -11,6 +11,7 @@ import {
   pageLink,
   parseQuery,
   pickLanguage,
+  relativeTime,
   translate,
 } from "../src/seqnum_dispenser/static/lib.js";
 
@@ -42,10 +43,36 @@ test("pageCount has at least one page", () => {
   assert.equal(pageCount(21), 2);
 });
 
-test("formatTime shows local date and time", () => {
+test("formatTime shows the local ISO date and time", () => {
   assert.equal(formatTime("2026-12-31T23:30:00Z", "Europe/Budapest"), "2027-01-01 00:30");
-  assert.equal(formatTime("2026-06-01T10:05:00Z", "UTC"), "2026-06-01 10:05");
+  assert.equal(formatTime("2026-06-01T10:05:09Z", "UTC", { seconds: true }), "2026-06-01 10:05:09");
   assert.equal(formatTime("garbage", "UTC"), "garbage");
+});
+
+test("relativeTime is relative within the day, then the ISO date", () => {
+  const texts = {
+    just_now: "just now",
+    minutes_ago_one: "{{count}} minute ago",
+    minutes_ago_other: "{{count}} minutes ago",
+    hours_ago_one: "{{count}} hour ago",
+    hours_ago_other: "{{count}} hours ago",
+  };
+  const now = new Date("2026-12-18T12:00:00Z");
+  const rel = (iso) => relativeTime(iso, now, texts, "UTC");
+  assert.equal(rel("2026-12-18T11:59:30Z"), "just now");
+  assert.equal(rel("2026-12-18T11:59:00Z"), "1 minute ago");
+  assert.equal(rel("2026-12-18T11:05:00Z"), "55 minutes ago");
+  assert.equal(rel("2026-12-18T10:59:00Z"), "1 hour ago");
+  assert.equal(rel("2026-12-18T00:10:00Z"), "11 hours ago");
+  assert.equal(rel("2026-12-17T23:59:00Z"), "2026-12-17 23:59");
+  assert.equal(relativeTime("garbage", now, texts, "UTC"), "garbage");
+});
+
+test("translate takes the plural form for a count", () => {
+  const texts = { n_one: "{{count}} item", n_other: "{{count}} items", plain: "{{count}} x" };
+  assert.equal(translate(texts, "n", { count: 1 }), "1 item");
+  assert.equal(translate(texts, "n", { count: 3 }), "3 items");
+  assert.equal(translate(texts, "plain", { count: 3 }), "3 x");
 });
 
 test("pickLanguage follows the preference order", () => {
