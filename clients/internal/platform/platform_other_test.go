@@ -4,7 +4,6 @@ package platform
 
 import (
 	"errors"
-	"slices"
 	"testing"
 )
 
@@ -27,8 +26,10 @@ func TestSessionType(t *testing.T) {
 func TestUsableCopyToolsFollowTheSession(t *testing.T) {
 	installed := func(names ...string) func(string) (string, error) {
 		return func(name string) (string, error) {
-			if slices.Contains(names, name) {
-				return "/usr/bin/" + name, nil
+			for _, n := range names {
+				if n == name {
+					return "/usr/bin/" + name, nil
+				}
 			}
 			return "", errors.New("not found")
 		}

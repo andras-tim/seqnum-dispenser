@@ -148,7 +148,7 @@ func TestClickWhileBusyIsIgnored(t *testing.T) {
 	n.block = make(chan struct{})
 	done := make(chan struct{})
 	go func() { _, _ = c.NewNumber(); close(done) }()
-	for range 100 { // wait until the first request is in flight
+	for i := 0; i < 100; i++ { // wait until the first request is in flight
 		c.mu.Lock()
 		busy := c.busy
 		c.mu.Unlock()

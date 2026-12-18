@@ -2,7 +2,7 @@ package i18n
 
 import (
 	"regexp"
-	"slices"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -84,9 +84,9 @@ func TestSamePlaceholders(t *testing.T) {
 		m, _ := Load(lang)
 		for key, text := range en.texts {
 			want, got := re.FindAllString(text, -1), re.FindAllString(m.texts[key], -1)
-			slices.Sort(want)
-			slices.Sort(got)
-			if !slices.Equal(want, got) {
+			sort.Strings(want)
+			sort.Strings(got)
+			if strings.Join(want, ",") != strings.Join(got, ",") {
 				t.Errorf("%s %s: placeholders %v, English has %v", lang, key, got, want)
 			}
 		}
