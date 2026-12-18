@@ -20,6 +20,16 @@ USER_AGENT_MAX = 256
 PAGE_SIZE_MAX = 100
 
 
+class RevalidatedStaticFiles(StaticFiles):
+    """The UI files with `Cache-Control: no-cache`: a browser checks them (ETag) on every load, so an upgrade
+    never mixes a cached app.js with a new index.html."""
+
+    def file_response(self, *args: Any, **kwargs: Any) -> Response:
+        resp = super().file_response(*args, **kwargs)
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
+
+
 class NewRequest(BaseModel):
     host: str = Field(pattern=NAME_PATTERN, description="the requesting machine, e.g. pc1")
 
@@ -113,7 +123,7 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
         return {"status": "ok", "version": __version__}
 
     static_dir = files("seqnum_dispenser") / "static"
-    app.mount("/", StaticFiles(directory=str(static_dir), html=True), name="static")
+    app.mount("/", RevalidatedStaticFiles(directory=str(static_dir), html=True), name="static")
     prefix = settings.root_path
     if not prefix:
         return app

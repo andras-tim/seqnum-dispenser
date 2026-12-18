@@ -91,8 +91,8 @@ function render(data) {
 
 async function load() {
   await localize();
-  if (state.user) showFilter(state.user);
   try {
+    if (state.user) showFilter(state.user);
     const resp = await fetch(historyUrl(state));
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     render(await resp.json());
