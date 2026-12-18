@@ -57,6 +57,15 @@ function cell(text, className) {
   return td;
 }
 
+/** The number as inline code, like `2026-0042` in Markdown. */
+function numberCell(number) {
+  const td = document.createElement("td");
+  const code = document.createElement("code");
+  code.textContent = number;
+  td.append(code);
+  return td;
+}
+
 function userCell(username) {
   const td = document.createElement("td");
   const a = document.createElement("a");
@@ -91,7 +100,7 @@ function render(data) {
     ...data.items.map((item) => {
       const tr = document.createElement("tr");
       tr.append(
-        cell(item.number, "number"),
+        numberCell(item.number),
         timeCell(item.issued_at, now),
         userCell(item.username),
         cell(item.host),
