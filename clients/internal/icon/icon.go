@@ -1,8 +1,8 @@
 // Package icon serves the tray and notification icons: PNG files rendered from the logo masters
 // (assets/logo/*.svg) by make icons.
 //
-// The glyph is a "#" (a number sign) on a transparent background: black for the macOS template icon (the menu
-// bar recolors it for light and dark), white with a dark outline for the Windows tray.
+// The logo is a take-a-number ticket on a transparent background: black for the macOS template icon (the menu
+// bar recolors it for light and dark), red with a dark red outline elsewhere, which shows on light and dark panels.
 package icon
 
 import (
@@ -23,14 +23,14 @@ type Style int
 
 const (
 	Template Style = iota // black, macOS template image
-	Light                 // white glyph with a dark outline, for a dark or light Windows taskbar
-	Error                 // like Light, with a red mark: the last request failed
+	Color                 // red ticket: the tray, the notifications, the app icons
+	Error                 // gray ticket: the last request failed
 )
 
 // Sizes are the pixel sizes rendered for every style.
 var Sizes = []int{16, 20, 24, 32, 48, 64}
 
-var names = map[Style]string{Template: "template", Light: "light", Error: "error"}
+var names = map[Style]string{Template: "template", Color: "color", Error: "error"}
 
 // PNG returns the icon as PNG; it panics on a size that is not in Sizes, a programming error.
 func PNG(size int, style Style) []byte {

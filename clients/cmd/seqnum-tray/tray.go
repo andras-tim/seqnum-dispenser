@@ -52,7 +52,7 @@ func (v *menuView) SetRecent(labels []string) {
 func (v *menuView) SetStatus(text string) {
 	if text == "" {
 		v.status.Hide()
-		setIcon(icon.Light)
+		setIcon(icon.Color)
 		return
 	}
 	v.status.SetTitle(text)
@@ -75,7 +75,7 @@ func setIcon(style icon.Style) {
 		if style == icon.Error {
 			systray.SetIcon(icon.PNG(32, icon.Error))
 		} else {
-			systray.SetTemplateIcon(icon.PNG(32, icon.Template), icon.PNG(32, icon.Light))
+			systray.SetTemplateIcon(icon.PNG(32, icon.Template), icon.PNG(32, icon.Color))
 		}
 	case "windows":
 		systray.SetIcon(icon.ICO(style, 16, 20, 24, 32, 48))
@@ -89,7 +89,7 @@ func runTray(client *api.Client, cfgErr error, text i18n.Messages) {
 }
 
 func onReady(client *api.Client, cfgErr error, text i18n.Messages) {
-	setIcon(icon.Light)
+	setIcon(icon.Color)
 	systray.SetTitle("")
 	view := &menuView{text: text}
 	view.title = systray.AddMenuItem(text.T(i18n.MenuTitle), "")

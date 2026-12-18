@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path d="M27 9L21 55M43 9L37 55M11 24H53M11 40H53" fill="none" stroke="#1e1e1e" stroke-width="15" stroke-linecap="square"/>
-  <path d="M27 9L21 55M43 9L37 55M11 24H53M11 40H53" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="square"/>
-  <circle cx="51" cy="51" r="11" fill="#dc2626" stroke="#1e1e1e" stroke-width="2"/>
+  <!-- a take-a-number ticket (the U notch takes the next ticket's tongue), tilted 35 degrees, on a disc -->
+  <path d="M1 32A31 31 0 1 0 63 32A31 31 0 1 0 1 32Z" fill="#8e8e93"/>
+  <path d="M33.47 8.00L36.40 10.05L30.15 22.58C28.90 25.04 29.42 28.00 31.93 29.76C34.45 31.52 37.36 30.97 39.25 28.95L49.16 18.98L51.95 20.94L35.13 44.95L32.25 42.93L22.44 52.96C20.47 54.99 17.24 56.00 14.72 54.24C12.21 52.48 12.05 49.10 13.29 46.55L19.54 34.03L16.66 32.01Z" fill="#fff"/>
 </svg>

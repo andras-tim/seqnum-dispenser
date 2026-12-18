@@ -243,7 +243,10 @@ What changed against the design while building it, and why:
   - Windows toasts with `go-toast` v2 (WinRT; it registers the AppUserModelID under HKCU itself, so no Start menu
     shortcut is needed); its PowerShell fallback is left out (the app pushes the toast XML through `wintoast`
     itself). The clipboard is plain Win32, no library.
-  - The icon (a `#`) comes from SVG masters in `assets/logo/`, rendered by a pure Go renderer (oksvg, its own module
+  - The icon (a take-a-number ticket, traced from a photo of one; a plain `#` came too close to the Slack logo;
+    white on a red disc, since a red ticket alone, with a dark red or semi-transparent outline, was hard to
+    recognize in the tray)
+    comes from SVG masters in `assets/logo/`, rendered by a pure Go renderer (oksvg, its own module
     under `clients/tools/genicons`, so the Go 1.20 build does not need it) into committed PNG files: the tray,
     the notifications, the app icons and the web favicon share one source. Drawing it in Go code (the first version)
     kept the repo free of binary files, but every new user of the logo (the favicon, the notification popup) would

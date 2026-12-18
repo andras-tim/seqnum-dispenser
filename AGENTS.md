@@ -40,7 +40,7 @@ into both in the same commit (the tests check the keys and the placeholders).
 
 ## Logo
 
-`assets/logo/*.svg` is the only source of the icons: `template` (the macOS menu bar), `light` (the tray, the
+`assets/logo/*.svg` is the only source of the icons: `template` (the macOS menu bar), `color` (the tray, the
 notifications, the app icons, the favicon) and `error` (the tray after a failed request). After a change to a master,
 `make icons` renders the PNG files (and copies the favicon SVG), committed with the masters in one commit;
 `make check` fails on a stale one. oksvg supports a subset of SVG: plain paths, lines and shapes with

@@ -36,7 +36,7 @@ func notify(title, body string) error {
 	if err != nil {
 		return fmt.Errorf("session bus: %w", err)
 	}
-	img := icon.Image(64, icon.Light)
+	img := icon.Image(64, icon.Color)
 	// image-data is (iiibiiay): width, height, rowstride, has alpha, bits per sample, channels, RGBA bytes
 	imageData := struct {
 		W, H, Stride int32
