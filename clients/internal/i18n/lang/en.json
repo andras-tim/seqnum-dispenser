@@ -17,5 +17,12 @@
   "next_number": "Next number: {{number}}",
   "unreachable": "Cannot reach the server: {{error}}",
   "months": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
-  "date": "{{month}} {{day}} {{time}}"
+  "date": "{{month}} {{day}} {{time}}",
+  "menu_title": "My latest numbers",
+  "no_numbers": "No numbers yet",
+  "just_now": "just now",
+  "minutes_ago_one": "{{count}} minute ago",
+  "minutes_ago_other": "{{count}} minutes ago",
+  "hours_ago_one": "{{count}} hour ago",
+  "hours_ago_other": "{{count}} hours ago"
 }

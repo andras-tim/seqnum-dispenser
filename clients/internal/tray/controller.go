@@ -40,6 +40,7 @@ type Controller struct {
 	Text     i18n.Messages
 	// FormatTime is the OS's date and time format; nil or "" falls back to Text.Date.
 	FormatTime func(time.Time) string
+	Now        func() time.Time // nil = time.Now
 
 	mu     sync.Mutex
 	busy   bool
@@ -54,8 +55,9 @@ func (c *Controller) ctx() (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.Background(), t)
 }
 
-// Label is a number's menu text, e.g. "2026-0042   December 17, 2026 at 10:42".
-func Label(i api.Issued, loc *time.Location, format func(time.Time) string) string {
+// Label is a number's menu text: today's time relative to now ("2026-0042   5 minutes ago"), an older one in
+// format ("2026-0042   December 17, 2026 at 10:42").
+func Label(i api.Issued, now time.Time, loc *time.Location, text i18n.Messages, format func(time.Time) string) string {
 	t := i.Time()
 	if t.IsZero() {
 		return i.Number
@@ -63,7 +65,25 @@ func Label(i api.Issued, loc *time.Location, format func(time.Time) string) stri
 	if loc == nil {
 		loc = time.Local
 	}
-	return fmt.Sprintf("%s   %s", i.Number, format(t.In(loc)))
+	return fmt.Sprintf("%s   %s", i.Number, When(t.In(loc), now.In(loc), text, format))
+}
+
+// When is a time of today relative to now, an older one in format.
+func When(t, now time.Time, text i18n.Messages, format func(time.Time) string) string {
+	ty, tm, td := t.Date()
+	ny, nm, nd := now.Date()
+	if ty != ny || tm != nm || td != nd {
+		return format(t)
+	}
+	minutes := int(now.Sub(t) / time.Minute)
+	switch {
+	case minutes < 1:
+		return text.T(i18n.JustNow)
+	case minutes < 60:
+		return text.N(i18n.MinutesAgo, minutes)
+	default:
+		return text.N(i18n.HoursAgo, minutes/60)
+	}
 }
 
 // retryable: the request may not have reached the server, so the same idempotency key may try again.
@@ -153,11 +173,18 @@ func (c *Controller) format(t time.Time) string {
 	return c.Text.Date(t)
 }
 
+// Relabel redraws the list, so the relative times move on.
+func (c *Controller) Relabel() { c.showRecent() }
+
 func (c *Controller) showRecent() {
+	now := time.Now()
+	if c.Now != nil {
+		now = c.Now()
+	}
 	c.mu.Lock()
 	labels := make([]string, len(c.recent))
 	for i, it := range c.recent {
-		labels[i] = Label(it, c.Location, c.format)
+		labels[i] = Label(it, now, c.Location, c.Text, c.format)
 	}
 	c.mu.Unlock()
 	c.View.SetRecent(labels)

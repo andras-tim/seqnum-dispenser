@@ -17,5 +17,12 @@
   "next_number": "Következő sorszám: {{number}}",
   "unreachable": "A szerver nem érhető el: {{error}}",
   "months": "jan. febr. márc. ápr. máj. jún. júl. aug. szept. okt. nov. dec.",
-  "date": "{{month}} {{day}}. {{time}}"
+  "date": "{{month}} {{day}}. {{time}}",
+  "menu_title": "Legutóbbi sorszámaim",
+  "no_numbers": "Még nincs sorszámod",
+  "just_now": "épp most",
+  "minutes_ago_one": "{{count}} perce",
+  "minutes_ago_other": "{{count}} perce",
+  "hours_ago_one": "{{count}} órája",
+  "hours_ago_other": "{{count}} órája"
 }

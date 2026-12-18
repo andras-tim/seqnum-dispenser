@@ -208,7 +208,7 @@ func TestRefreshErrorShowsStatus(t *testing.T) {
 }
 
 func TestLabelWithoutTimeIsTheNumber(t *testing.T) {
-	if got := Label(api.Issued{Number: "2026-0001"}, nil, i18n.For(nil).Date); got != "2026-0001" {
+	if got := Label(api.Issued{Number: "2026-0001"}, time.Now(), nil, i18n.For(nil), i18n.For(nil).Date); got != "2026-0001" {
 		t.Error(got)
 	}
 }
@@ -223,7 +223,7 @@ func TestHungarianTexts(t *testing.T) {
 	if want := "Következő sorszám: " + got.Number + " | A vágólapra másolva."; p.notified[0] != want {
 		t.Errorf("notified %q, want %q", p.notified[0], want)
 	}
-	label := Label(got, time.UTC, c.format)
+	label := Label(got, time.Date(2026, 6, 2, 9, 0, 0, 0, time.UTC), time.UTC, c.Text, c.Text.Date)
 	if want := got.Number + "   jún. 1. 08:00"; label != want {
 		t.Errorf("label %q, want %q", label, want)
 	}
@@ -238,5 +238,30 @@ func TestOSTimeFormatWins(t *testing.T) {
 	c.FormatTime = func(time.Time) string { return "" }
 	if got := c.format(time.Date(2026, 12, 17, 10, 42, 0, 0, time.UTC)); got != "Dec 17 10:42" {
 		t.Errorf("fallback %q", got)
+	}
+}
+
+func TestWhenIsRelativeWithinTheDay(t *testing.T) {
+	en, hu := i18n.For(nil), i18n.For([]string{"hu"})
+	now := time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC)
+	format := func(time.Time) string { return "OS date" }
+	cases := []struct {
+		t      time.Time
+		en, hu string
+	}{
+		{now.Add(-30 * time.Second), "just now", "épp most"},
+		{now.Add(-time.Minute), "1 minute ago", "1 perce"},
+		{now.Add(-55 * time.Minute), "55 minutes ago", "55 perce"},
+		{now.Add(-61 * time.Minute), "1 hour ago", "1 órája"},
+		{now.Add(-11*time.Hour - 50*time.Minute), "11 hours ago", "11 órája"},
+		{now.Add(-12*time.Hour - time.Minute), "OS date", "OS date"}, // yesterday 23:59
+	}
+	for _, c := range cases {
+		if got := When(c.t, now, en, format); got != c.en {
+			t.Errorf("en %v: %q, want %q", c.t, got, c.en)
+		}
+		if got := When(c.t, now, hu, format); got != c.hu {
+			t.Errorf("hu %v: %q, want %q", c.t, got, c.hu)
+		}
 	}
 }

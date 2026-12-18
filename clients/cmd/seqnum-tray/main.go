@@ -90,7 +90,7 @@ func runHistory(client *api.Client, cfgErr error, text i18n.Messages) int {
 		return 1
 	}
 	for _, it := range h.Items {
-		fmt.Println(tray.Label(it, nil, func(t time.Time) string {
+		fmt.Println(tray.Label(it, time.Now(), nil, text, func(t time.Time) string {
 			if s := platform.FormatTime(t); s != "" {
 				return s
 			}
