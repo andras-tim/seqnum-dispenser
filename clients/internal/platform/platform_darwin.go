@@ -12,7 +12,6 @@ import "C"
 
 import (
 	"errors"
-	"os/exec"
 	"strings"
 	"time"
 	"unsafe"
@@ -41,7 +40,12 @@ func copyText(text string) error {
 }
 
 func openURL(url string) error {
-	return exec.Command("open", url).Run()
+	cu := C.CString(url)
+	defer C.free(unsafe.Pointer(cu))
+	if C.seqnum_open_url(cu) == 0 {
+		return errors.New("could not open " + url)
+	}
+	return nil
 }
 
 func languages() []string {
@@ -57,9 +61,7 @@ func formatTime(t time.Time) string {
 }
 
 func osVersion() string {
-	out, err := exec.Command("sw_vers", "-productVersion").Output()
-	if err != nil {
-		return "macOS"
-	}
-	return "macOS " + strings.TrimSpace(string(out))
+	c := C.seqnum_os_version()
+	defer C.free(unsafe.Pointer(c))
+	return "macOS " + C.GoString(c)
 }

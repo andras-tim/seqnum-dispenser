@@ -24,6 +24,12 @@ Start with [.claude/plans/2026-12-17-seqnum-dispenser.md](.claude/plans/2026-12-
 A number is never issued twice, under any race. Every change to the storage or the issue path keeps the race test
 (`server/tests`) green and passing against two processes on one database file.
 
+## Platform code
+
+The client calls the OS through its libraries and APIs (cgo with AppKit on macOS, Win32 and WinRT on Windows,
+D-Bus and X11 on Linux), never through a command line tool: a tool may be missing, differ per OS version, or open a
+console window. A dependency that shells out is called around that path (as the go-toast PowerShell fallback).
+
 ## Translations
 
 The UIs speak English and Hungarian, picked from the OS settings (the web UI from the browser's languages, which follow

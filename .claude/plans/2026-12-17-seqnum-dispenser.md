@@ -241,7 +241,8 @@ What changed against the design while building it, and why:
   the page helpers live in `static/lib.js` so `node --test` covers them without a browser. No e2e test of the page.
 - **Client:**
   - Windows toasts with `go-toast` v2 (WinRT; it registers the AppUserModelID under HKCU itself, so no Start menu
-    shortcut is needed; PowerShell only as its fallback). The clipboard is plain Win32, no library.
+    shortcut is needed); its PowerShell fallback is left out (the app pushes the toast XML through `wintoast`
+    itself). The clipboard is plain Win32, no library.
   - The icon (a `#`) comes from SVG masters in `assets/logo/`, rendered by a pure Go renderer (oksvg, its own module
     under `clients/tools/genicons`, so the Go 1.20 build does not need it) into committed PNG files: the tray,
     the notifications, the app icons and the web favicon share one source. Drawing it in Go code (the first version)
