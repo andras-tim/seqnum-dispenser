@@ -3,6 +3,7 @@
 #   go.sh <go args>          go
 #   go.sh gofmt <args>       gofmt
 #   go.sh exec <cmd> <args>  any command with that toolchain on PATH (e.g. sh -c '...')
+# GO_VERSION=1.20 asks for exactly that minor version (the macOS 10.13 build), local or in Docker.
 set -eu
 mode=go
 case "${1:-}" in
@@ -12,10 +13,15 @@ case "${1:-}" in
         ;;
 esac
 want=$(sed -n 's/^go \([0-9]*\.[0-9]*\).*/\1/p' "$(dirname "$0")/../go.mod")
-image="golang:${GO_DOCKER_VERSION:-1.26}"
+image="golang:${GO_VERSION:-${GO_DOCKER_VERSION:-1.26}}"
 if command -v go >/dev/null 2>&1; then
     have=$(go env GOVERSION 2>/dev/null | sed 's/^go\([0-9]*\.[0-9]*\).*/\1/')
-    if [ -n "$have" ] && [ "$(printf '%s\n%s\n' "$want" "$have" | sort -V | head -n1)" = "$want" ]; then
+    if [ -n "${GO_VERSION:-}" ]; then
+        ok=$([ "$have" = "$GO_VERSION" ] && echo yes || echo no)
+    else
+        ok=$([ -n "$have" ] && [ "$(printf '%s\n%s\n' "$want" "$have" | sort -V | head -n1)" = "$want" ] && echo yes || echo no)
+    fi
+    if [ "$ok" = yes ]; then
         case "$mode" in
             exec) exec "$@" ;;
             *) exec "$(go env GOROOT)/bin/$mode" "$@" ;;

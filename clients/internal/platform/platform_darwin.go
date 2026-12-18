@@ -3,7 +3,7 @@
 package platform
 
 /*
-#cgo CFLAGS: -fobjc-arc
+#cgo CFLAGS: -fobjc-arc -Werror=unguarded-availability
 #cgo LDFLAGS: -framework Cocoa -framework UserNotifications
 #include <stdlib.h>
 #include "platform_darwin.h"

@@ -1,6 +1,6 @@
 # Client component: the Go tray app. Every tool runs through a target here.
 # GO runs the local toolchain when it is new enough, otherwise the golang Docker image.
-.PHONY: lint format format-check vet staticcheck test build build-linux build-windows build-mac dist-windows dist-mac smoke smoke-mac check clean
+.PHONY: lint format format-check vet staticcheck test build build-linux build-windows build-mac dist-windows dist-mac build-mac-legacy dist-mac-legacy check-legacy smoke smoke-mac smoke-mac-legacy check clean
 
 GO ?= ./scripts/go.sh
 STATICCHECK_VERSION := 2026.2.2
@@ -32,7 +32,7 @@ staticcheck:
 test:
 	$(GO) test -count=1 ./...
 
-check: format-check lint test build-linux build-windows
+check: format-check lint test check-legacy build-linux build-windows
 
 build: build-linux
 
@@ -60,6 +60,20 @@ dist-mac: build-mac
 	cd $(DIST)/mac && rm -f ../seqnum-tray-macos-universal.zip && \
 		ditto -c -k --keepParent "Seqnum Tray.app" ../seqnum-tray-macos-universal.zip
 
+# macOS 10.13+ (Intel): Go 1.20 and go.legacy.mod; newer Go needs macOS 12
+build-mac-legacy:
+	LEGACY=1 ./mac/build-app.sh "$(VERSION)" "$(DIST)/mac-legacy"
+
+dist-mac-legacy: build-mac-legacy
+	cd $(DIST)/mac-legacy && rm -f ../seqnum-tray-macos-legacy-x86_64.zip && \
+		ditto -c -k --keepParent "Seqnum Tray.app" ../seqnum-tray-macos-legacy-x86_64.zip
+
+# The shared code still builds and passes its tests with Go 1.20 (the darwin cgo part only on a Mac).
+check-legacy:
+	GO_VERSION=1.20 $(GO) exec sh -c 'go vet -modfile=go.legacy.mod ./... \
+		&& GOOS=darwin CGO_ENABLED=0 go vet -modfile=go.legacy.mod ./internal/... \
+		&& go test -modfile=go.legacy.mod -count=1 ./...'
+
 # The real server (from ../server) and the CLI mode of the real client binary.
 smoke: build-linux
 	./scripts/smoke.sh $(DIST)/linux/seqnum-tray
@@ -67,6 +81,9 @@ smoke: build-linux
 # the universal macOS binary of the app bundle (after build-mac), in its CLI mode
 smoke-mac:
 	./scripts/smoke.sh "$(DIST)/mac/Seqnum Tray.app/Contents/MacOS/seqnum-tray"
+
+smoke-mac-legacy:
+	./scripts/smoke.sh "$(DIST)/mac-legacy/Seqnum Tray.app/Contents/MacOS/seqnum-tray"
 
 clean:
 	rm -rf $(DIST) .bin cmd/seqnum-tray/*.syso win/winres/icon*.png
