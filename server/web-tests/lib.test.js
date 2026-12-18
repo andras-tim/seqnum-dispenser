@@ -18,13 +18,13 @@ import {
 } from "../src/seqnum_dispenser/static/lib.js";
 
 test("parseQuery reads user and page", () => {
-  assert.deepEqual(parseQuery("?user=jdoe&page=3"), { user: "jdoe", page: 3, sort: "-number" });
-  assert.deepEqual(parseQuery(""), { user: null, page: 1, sort: "-number" });
+  assert.deepEqual(parseQuery("?user=jdoe&page=3"), { user: "jdoe", page: 3, sort: "-number", lang: null });
+  assert.deepEqual(parseQuery(""), { user: null, page: 1, sort: "-number", lang: null });
 });
 
 test("parseQuery drops a bad user or page", () => {
-  assert.deepEqual(parseQuery("?user=a%2Fb&page=-2"), { user: null, page: 1, sort: "-number" });
-  assert.deepEqual(parseQuery("?page=abc"), { user: null, page: 1, sort: "-number" });
+  assert.deepEqual(parseQuery("?user=a%2Fb&page=-2"), { user: null, page: 1, sort: "-number", lang: null });
+  assert.deepEqual(parseQuery("?page=abc"), { user: null, page: 1, sort: "-number", lang: null });
 });
 
 test("historyUrl is relative and paged", () => {
@@ -39,7 +39,7 @@ test("pageLink round-trips through parseQuery", () => {
   assert.equal(pageLink({ user: null, page: 1 }), "./");
   const link = pageLink({ user: "jdoe", page: 4, sort: "ip" });
   assert.equal(link, "?user=jdoe&page=4&sort=ip");
-  assert.deepEqual(parseQuery(link), { user: "jdoe", page: 4, sort: "ip" });
+  assert.deepEqual(parseQuery(link), { user: "jdoe", page: 4, sort: "ip", lang: null });
 });
 
 test("pageCount has at least one page", () => {
@@ -131,7 +131,7 @@ test("the sort goes through the query, the API URL and the page links", () => {
   assert.equal(parseQuery("?sort=-ip").sort, "-ip");
   assert.equal(parseQuery("?sort=evil").sort, "-number");
   assert.equal(historyUrl({ user: null, page: 1, sort: "-user" }), "api/history?page=1&size=20&sort=-user");
-  assert.equal(pageLink({ user: null, page: 1, sort: "-number" }), "./");
+  assert.equal(pageLink({ user: null, page: 1, sort: "-number", lang: null }), "./");
   assert.equal(pageLink({ user: "jdoe", page: 2, sort: "host" }), "?user=jdoe&page=2&sort=host");
 });
 
@@ -143,4 +143,13 @@ test("a click flips the same column, a new one starts in its natural direction",
   assert.equal(sortState("-user", "user"), "descending");
   assert.equal(sortState("user", "user"), "ascending");
   assert.equal(sortState("user", "host"), "none");
+});
+
+test("parseQuery takes a known lang, and pageLink keeps it", () => {
+  assert.equal(parseQuery("?lang=hu").lang, "hu");
+  assert.equal(parseQuery("?lang=de").lang, null);
+  assert.equal(parseQuery("?lang=HU").lang, null);
+  const link = pageLink({ user: "jdoe", page: 2, sort: "-number", lang: "hu" });
+  assert.equal(link, "?user=jdoe&page=2&lang=hu");
+  assert.deepEqual(parseQuery(link), { user: "jdoe", page: 2, sort: "-number", lang: "hu" });
 });

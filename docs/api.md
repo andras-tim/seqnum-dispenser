@@ -68,5 +68,5 @@ The same, only the numbers of `username`.
 ## Web UI
 
 `<prefix>/`: the history table; `?user=jdoe` filters, `&page=2` pages, `&sort=user` sorts (a click on a column
-header). Today's times are relative ("12 seconds ago", "5 minutes ago"), older ones ISO 8601; the exact time is in
+header), `&lang=hu` overrides the browser's language (the links of the page keep it). Today's times are relative ("12 seconds ago", "5 minutes ago"), older ones ISO 8601; the exact time is in
 the tooltip.

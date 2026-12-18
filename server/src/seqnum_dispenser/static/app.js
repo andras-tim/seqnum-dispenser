@@ -16,9 +16,9 @@ const state = parseQuery(window.location.search);
 let texts = {};
 const t = (key, vars) => translate(texts, key, vars);
 
-/** Load the texts of the browser's language (English when that fails) and put them into the page. */
+/** Load the texts of ?lang= or else the browser's language (English when that fails) and put them into the page. */
 async function localize() {
-  const preferred = pickLanguage(navigator.languages ?? [navigator.language]);
+  const preferred = state.lang ?? pickLanguage(navigator.languages ?? [navigator.language]);
   let lang = null;
   for (const candidate of new Set([preferred, LANGUAGES[0]])) {
     try {
@@ -46,6 +46,7 @@ function showFilter(user) {
   const strong = document.createElement("strong");
   strong.textContent = user;
   document.getElementById("filter-text").replaceChildren(before, strong, after);
+  document.getElementById("everyone").href = pageLink({ ...state, user: null, page: 1 });
   document.getElementById("filter").hidden = false;
 }
 
@@ -59,7 +60,7 @@ function cell(text, className) {
 function userCell(username) {
   const td = document.createElement("td");
   const a = document.createElement("a");
-  a.href = pageLink({ user: username, page: 1, sort: state.sort });
+  a.href = pageLink({ ...state, user: username, page: 1 });
   a.textContent = username;
   td.append(a);
   return td;
