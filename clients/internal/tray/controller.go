@@ -75,10 +75,14 @@ func When(t, now time.Time, text i18n.Messages, format func(time.Time) string) s
 	if ty != ny || tm != nm || td != nd {
 		return format(t)
 	}
-	minutes := int(now.Sub(t) / time.Minute)
+	seconds := int(now.Sub(t) / time.Second)
+	if seconds < 0 {
+		seconds = 0
+	}
+	minutes := seconds / 60
 	switch {
 	case minutes < 1:
-		return text.T(i18n.JustNow)
+		return text.N(i18n.SecondsAgo, seconds)
 	case minutes < 60:
 		return text.N(i18n.MinutesAgo, minutes)
 	default:
@@ -173,7 +177,7 @@ func (c *Controller) format(t time.Time) string {
 	return c.Text.Date(t)
 }
 
-// Relabel redraws the list, so the relative times move on.
+// Relabel redraws the list when a label changed, so the relative times move on.
 func (c *Controller) Relabel() { c.showRecent() }
 
 func (c *Controller) showRecent() {

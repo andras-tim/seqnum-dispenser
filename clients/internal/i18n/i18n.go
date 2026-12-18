@@ -35,7 +35,7 @@ const (
 	Unreachable   = "unreachable" // {{error}}
 	MenuTitle     = "menu_title"
 	NoNumbers     = "no_numbers"
-	JustNow       = "just_now"
+	SecondsAgo    = "seconds_ago" // plural: _one, _other; {{count}}
 	MinutesAgo    = "minutes_ago" // plural: _one, _other; {{count}}
 	HoursAgo      = "hours_ago"   // plural: _one, _other; {{count}}
 	months        = "months"      // twelve short names, space separated
@@ -46,7 +46,7 @@ const (
 var Keys = []string{
 	AppName, TooltipIdle, TooltipBusy, CopyAgainHint, NewNumber, NewNumberHint, OpenHistory, OpenHint, Quit,
 	Busy, NoSuchNumber, RequestFailed, NoNewNumber, Copied, NotCopied, NextNumber, Unreachable, MenuTitle,
-	NoNumbers, JustNow, MinutesAgo + "_one", MinutesAgo + "_other", HoursAgo + "_one", HoursAgo + "_other", months,
+	NoNumbers, SecondsAgo + "_one", SecondsAgo + "_other", MinutesAgo + "_one", MinutesAgo + "_other", HoursAgo + "_one", HoursAgo + "_other", months,
 	date,
 }
 
