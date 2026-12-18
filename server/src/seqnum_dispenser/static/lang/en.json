@@ -13,5 +13,10 @@
   "older": "Older →",
   "page": "Page {{page}} of {{pages}}",
   "empty": "No numbers yet.",
-  "load_failed": "Could not load the history: {{error}}"
+  "load_failed": "Could not load the history: {{error}}",
+  "just_now": "just now",
+  "minutes_ago_one": "{{count}} minute ago",
+  "minutes_ago_other": "{{count}} minutes ago",
+  "hours_ago_one": "{{count}} hour ago",
+  "hours_ago_other": "{{count}} hours ago"
 }
