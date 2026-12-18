@@ -249,7 +249,8 @@ func TestWhenIsRelativeWithinTheDay(t *testing.T) {
 		t      time.Time
 		en, hu string
 	}{
-		{now.Add(-30 * time.Second), "just now", "épp most"},
+		{now.Add(-30 * time.Second), "30 seconds ago", "30 másodperce"},
+		{now.Add(-time.Second), "1 second ago", "1 másodperce"},
 		{now.Add(-time.Minute), "1 minute ago", "1 perce"},
 		{now.Add(-55 * time.Minute), "55 minutes ago", "55 perce"},
 		{now.Add(-61 * time.Minute), "1 hour ago", "1 órája"},

@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"runtime"
+	"strings"
 	"time"
 
 	"fyne.io/systray"
@@ -16,11 +17,12 @@ import (
 
 const (
 	refreshEvery = 5 * time.Minute
-	relabelEvery = time.Minute // the relative times move on
+	relabelEvery = time.Second // the relative times move on; the menu changes only when a label does
 )
 
 // menuView adapts the systray menu to tray.View.
 type menuView struct {
+	shown  []string
 	text   i18n.Messages
 	title  *systray.MenuItem
 	status *systray.MenuItem
@@ -28,6 +30,10 @@ type menuView struct {
 }
 
 func (v *menuView) SetRecent(labels []string) {
+	if v.shown != nil && strings.Join(v.shown, "\n") == strings.Join(labels, "\n") {
+		return
+	}
+	v.shown = append([]string{}, labels...)
 	if len(labels) == 0 {
 		v.title.SetTitle(v.text.T(i18n.NoNumbers))
 	} else {
