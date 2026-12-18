@@ -34,6 +34,11 @@ const (
 	NotCopied     = "not_copied"  // {{error}}
 	NextNumber    = "next_number" // {{number}}
 	Unreachable   = "unreachable" // {{error}}
+	MenuTitle     = "menu_title"
+	NoNumbers     = "no_numbers"
+	JustNow       = "just_now"
+	MinutesAgo    = "minutes_ago" // plural: _one, _other; {{count}}
+	HoursAgo      = "hours_ago"   // plural: _one, _other; {{count}}
 	months        = "months"      // twelve short names, space separated
 	date          = "date"        // {{month}} {{day}} {{time}}
 )
@@ -41,7 +46,9 @@ const (
 // Keys lists every key the code uses; the tests check that each language has them all.
 var Keys = []string{
 	AppName, TooltipIdle, TooltipBusy, CopyAgainHint, NewNumber, NewNumberHint, OpenHistory, OpenHint, Quit,
-	Busy, NoSuchNumber, RequestFailed, NoNewNumber, Copied, NotCopied, NextNumber, Unreachable, months, date,
+	Busy, NoSuchNumber, RequestFailed, NoNewNumber, Copied, NotCopied, NextNumber, Unreachable, MenuTitle,
+	NoNumbers, JustNow, MinutesAgo + "_one", MinutesAgo + "_other", HoursAgo + "_one", HoursAgo + "_other", months,
+	date,
 }
 
 // Languages are the ones with a file; English is the fallback, Hungarian is always complete too.
@@ -101,6 +108,18 @@ func (m Messages) T(key string, pairs ...string) string {
 		text = strings.ReplaceAll(text, "{{"+pairs[i]+"}}", pairs[i+1])
 	}
 	return text
+}
+
+// N is a text with a count: the i18next plural form <key>_one or <key>_other, {{count}} filled.
+func (m Messages) N(key string, count int, pairs ...string) string {
+	form := key + "_other"
+	if count == 1 {
+		form = key + "_one"
+	}
+	if _, ok := m.texts[form]; !ok {
+		form = key
+	}
+	return m.T(form, append([]string{"count", strconv.Itoa(count)}, pairs...)...)
 }
 
 // Date is a short month, day and time, e.g. "Dec 17 10:42".

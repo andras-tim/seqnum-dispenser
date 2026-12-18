@@ -14,16 +14,25 @@ import (
 	"github.com/andras-tim/seqnum-dispenser/clients/internal/tray"
 )
 
-const refreshEvery = 5 * time.Minute
+const (
+	refreshEvery = 5 * time.Minute
+	relabelEvery = time.Minute // the relative times move on
+)
 
 // menuView adapts the systray menu to tray.View.
 type menuView struct {
 	text   i18n.Messages
+	title  *systray.MenuItem
 	status *systray.MenuItem
 	recent [tray.RecentCount]*systray.MenuItem
 }
 
 func (v *menuView) SetRecent(labels []string) {
+	if len(labels) == 0 {
+		v.title.SetTitle(v.text.T(i18n.NoNumbers))
+	} else {
+		v.title.SetTitle(v.text.T(i18n.MenuTitle))
+	}
 	for i, item := range v.recent {
 		if i < len(labels) {
 			item.SetTitle(labels[i])
@@ -77,6 +86,8 @@ func onReady(client *api.Client, cfgErr error, text i18n.Messages) {
 	setIcon(icon.Light)
 	systray.SetTitle("")
 	view := &menuView{text: text}
+	view.title = systray.AddMenuItem(text.T(i18n.MenuTitle), "")
+	view.title.Disable()
 	view.status = systray.AddMenuItem("", "")
 	view.status.Disable()
 	view.status.Hide()
@@ -134,8 +145,14 @@ func issue(ctrl *tray.Controller) {
 }
 
 func refreshLoop(ctrl *tray.Controller) {
+	_ = ctrl.Refresh()
+	refresh, relabel := time.NewTicker(refreshEvery), time.NewTicker(relabelEvery)
 	for {
-		_ = ctrl.Refresh()
-		time.Sleep(refreshEvery)
+		select {
+		case <-refresh.C:
+			_ = ctrl.Refresh()
+		case <-relabel.C:
+			ctrl.Relabel()
+		}
 	}
 }
