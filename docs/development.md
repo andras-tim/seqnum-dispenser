@@ -12,6 +12,7 @@ Every tool runs through `make`, locally and in CI: the top-level targets run eac
 | `make test` | pytest, `node --test` (web helpers), `go test` |
 | `make smoke` | the server's Docker image issues a number; the client binary (CLI mode) against the real server |
 | `make build` | the client for Linux (development) and Windows |
+| `make icons` | renders `assets/logo/*.svg` into the committed icon files (`clients/tools/genicons`) |
 
 Per component: `make -C server <target>`, `make -C clients <target>`. `make -C clients dist-mac`, `dist-mac-legacy` and
 their `smoke-` targets run on a Mac only (cgo with AppKit); CI builds and tests them on a macOS runner.
@@ -30,5 +31,6 @@ their `smoke-` targets run on a Mac only (cgo with AppKit); CI builds and tests 
 - Web UI: the pure helpers in `static/lib.js` (query parsing, paging, time formatting, language choice), and that
   every language has every key and placeholder of `lang/en.json`.
 - Client: the API client against `httptest`, config, the texts (every language has every key and placeholder), the tray controller with fakes (copy, notify, retry with the same
-  key, busy guard), the icon encoders. The tray menu and the OS notifications are not tested automatically; the smoke
+  key, busy guard), the icons (every style and size, the .ico encoder) and that they are
+  up to date with `assets/logo` (`icons-check`). The tray menu and the OS notifications are not tested automatically; the smoke
   test runs the real binary's CLI mode against the real server.

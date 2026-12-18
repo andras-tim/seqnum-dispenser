@@ -36,12 +36,11 @@ if [ "${LEGACY:-}" = 1 ]; then
     fi
 fi
 
-$gotool run ./cmd/genicons "$work/png"
 iconset="$work/AppIcon.iconset"
 mkdir -p "$iconset"
 for s in 16 32 128 256 512; do
-    cp "$work/png/icon$s.png" "$iconset/icon_${s}x${s}.png"
-    cp "$work/png/icon$((s * 2)).png" "$iconset/icon_${s}x${s}@2x.png"
+    cp "appicon/icon$s.png" "$iconset/icon_${s}x${s}.png"
+    cp "appicon/icon$((s * 2)).png" "$iconset/icon_${s}x${s}@2x.png"
 done
 iconutil -c icns -o "$app/Contents/Resources/AppIcon.icns" "$iconset"
 
