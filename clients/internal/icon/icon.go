@@ -1,8 +1,9 @@
-// Package icon serves the tray and notification icons: PNG files rendered from the logo masters
+// Package icon serves the tray and notification icons: PNG and SVG files made from the logo masters
 // (assets/logo/*.svg) by make icons.
 //
-// The logo is a take-a-number ticket on a transparent background: black for the macOS template icon (the menu
-// bar recolors it for light and dark), red with a dark red outline elsewhere, which shows on light and dark panels.
+// The logo is a take-a-number ticket. The trays show the bare ticket in one color, matching the panel: a template
+// image on macOS, white or black on Windows, a symbolic icon on Linux. The notifications and the app icons show
+// it white on a red disc (gray on an error).
 package icon
 
 import (
@@ -15,16 +16,16 @@ import (
 	"image/png"
 )
 
-//go:embed png/*.png
+//go:embed png/*.png svg/*.svg
 var files embed.FS
 
 // Style selects the master the icon comes from.
 type Style int
 
 const (
-	Template Style = iota // black, macOS template image
-	Color                 // red ticket: the tray, the notifications, the app icons
-	Error                 // gray ticket: the last request failed
+	Template Style = iota // the black ticket: the tray glyph
+	Color                 // the ticket on a red disc: the notifications, the app icons
+	Error                 // the ticket on a gray disc
 )
 
 // Sizes are the pixel sizes rendered for every style.
@@ -58,6 +59,19 @@ func ICO(style Style, sizes ...int) []byte {
 	for i, s := range sizes {
 		images[i] = PNG(s, style)
 	}
+	return ico(sizes, images)
+}
+
+// MonoICO is ICO of the Mono glyph.
+func MonoICO(white, dim bool, sizes ...int) []byte {
+	images := make([][]byte, len(sizes))
+	for i, s := range sizes {
+		images[i] = Mono(s, white, dim)
+	}
+	return ico(sizes, images)
+}
+
+func ico(sizes []int, images [][]byte) []byte {
 	var buf bytes.Buffer
 	le := binary.LittleEndian
 	_ = binary.Write(&buf, le, [3]uint16{0, 1, uint16(len(sizes))})
@@ -78,4 +92,37 @@ func ICO(style Style, sizes ...int) []byte {
 		buf.Write(img)
 	}
 	return buf.Bytes()
+}
+
+// Mono is the Template glyph in one color, for a tray that does not recolor icons itself: white for a dark panel,
+// black for a light one. dim lowers its opacity: the last request failed.
+func Mono(size int, white, dim bool) []byte {
+	img := Image(size, Template)
+	var c uint8
+	if white {
+		c = 255
+	}
+	for i := 0; i < len(img.Pix); i += 4 {
+		img.Pix[i], img.Pix[i+1], img.Pix[i+2] = c, c, c
+		if dim {
+			img.Pix[i+3] = uint8(uint16(img.Pix[i+3]) * 2 / 5)
+		}
+	}
+	var buf bytes.Buffer
+	_ = png.Encode(&buf, img)
+	return buf.Bytes()
+}
+
+// Symbolic is the glyph as a symbolic SVG icon, which a Linux tray host recolors to its panel, with the icon name
+// it goes by (the -symbolic suffix tells GNOME to recolor it). dim lowers its opacity: the last request failed.
+func Symbolic(dim bool) (name string, svg []byte) {
+	file, name := "svg/symbolic.svg", "seqnum-tray-symbolic"
+	if dim {
+		file, name = "svg/symbolic-error.svg", "seqnum-tray-error-symbolic"
+	}
+	svg, err := files.ReadFile(file)
+	if err != nil {
+		panic(err)
+	}
+	return name, svg
 }

@@ -1,5 +1,6 @@
 // Command genicons renders the logo masters (assets/logo/*.svg) into the image files the apps use, which are
-// committed: the tray and notification icons, the app icon of the Windows and macOS builds, and the web favicon.
+// committed: the tray and notification icons, the symbolic tray icons of Linux, the app icon of the Windows and
+// macOS builds, and the web favicon.
 //
 //	genicons <repo root>         write the files
 //	genicons -check <repo root>  fail when a committed file differs from what the masters give
@@ -22,25 +23,49 @@ import (
 	"github.com/srwiley/rasterx"
 )
 
-// output is one generated file: a PNG of a master at a size, or (size 0) a copy of the master itself.
+// output is one generated file: a PNG of a master at a size, or (size 0) an SVG made from the master by convert.
 type output struct {
-	path   string
-	master string
-	size   int
+	path    string
+	master  string
+	size    int
+	convert func([]byte) []byte
+}
+
+func copySVG(svg []byte) []byte { return svg }
+
+// symbolic turns the black template glyph into a symbolic icon, which the tray host recolors to its panel: KDE
+// Plasma by the ColorScheme-Text stylesheet, GNOME (an icon name ending in -symbolic) by overriding the fill.
+// dim lowers its opacity like icon.Mono does: the last request failed.
+func symbolic(dim bool) func([]byte) []byte {
+	return func(svg []byte) []byte {
+		head := []byte(`viewBox="0 0 64 64">`)
+		style := []byte("\n  <style id=\"current-color-scheme\" type=\"text/css\">.ColorScheme-Text { color: #232629; }</style>")
+		paint := `class="ColorScheme-Text" fill="currentColor"`
+		if dim {
+			paint += ` opacity="0.4"`
+		}
+		out := bytes.Replace(svg, head, append(head, style...), 1)
+		out = bytes.Replace(out, []byte(`fill="#000"`), []byte(paint), 1)
+		return bytes.Replace(out, []byte("macOS template image, Linux white or black by the theme"),
+			[]byte("generated from template.svg by make icons, do not edit"), 1)
+	}
 }
 
 func outputs() []output {
 	var outs []output
 	for _, style := range []string{"template", "color", "error"} {
 		for _, size := range []int{16, 20, 24, 32, 48, 64} {
-			outs = append(outs, output{fmt.Sprintf("clients/internal/icon/png/%s-%d.png", style, size), style, size})
+			outs = append(outs, output{fmt.Sprintf("clients/internal/icon/png/%s-%d.png", style, size), style, size, nil})
 		}
 	}
 	for _, size := range []int{16, 32, 48, 64, 128, 256, 512, 1024} {
-		outs = append(outs, output{fmt.Sprintf("clients/appicon/icon%d.png", size), "color", size})
+		outs = append(outs, output{fmt.Sprintf("clients/appicon/icon%d.png", size), "color", size, nil})
 	}
+	outs = append(outs,
+		output{"clients/internal/icon/svg/symbolic.svg", "template", 0, symbolic(false)},
+		output{"clients/internal/icon/svg/symbolic-error.svg", "template", 0, symbolic(true)})
 	static := "server/src/seqnum_dispenser/static/"
-	return append(outs, output{static + "favicon.svg", "color", 0}, output{static + "favicon.png", "color", 32})
+	return append(outs, output{static + "favicon.svg", "color", 0, copySVG}, output{static + "favicon.png", "color", 32, nil})
 }
 
 func render(svg []byte, size int) (*image.NRGBA, error) {
@@ -66,7 +91,7 @@ func toNRGBA(src image.Image) *image.NRGBA {
 	return img
 }
 
-// same reports whether a committed file holds the wanted content: the same bytes for the SVG copy, the same
+// same reports whether a committed file holds the wanted content: the same bytes for an SVG, the same
 // pixels for a PNG.
 func same(path string, svg []byte, img *image.NRGBA) bool {
 	have, err := os.ReadFile(path)
@@ -92,7 +117,9 @@ func run(root string, check bool) error {
 			return err
 		}
 		var img *image.NRGBA
-		if out.size > 0 {
+		if out.convert != nil {
+			svg = out.convert(svg)
+		} else {
 			if img, err = render(svg, out.size); err != nil {
 				return fmt.Errorf("%s.svg: %w", out.master, err)
 			}

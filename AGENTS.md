@@ -40,11 +40,26 @@ into both in the same commit (the tests check the keys and the placeholders).
 
 ## Logo
 
-`assets/logo/*.svg` is the only source of the icons: `template` (the macOS menu bar), `color` (the tray, the
-notifications, the app icons, the favicon) and `error` (the tray after a failed request). After a change to a master,
-`make icons` renders the PNG files (and copies the favicon SVG), committed with the masters in one commit;
-`make check` fails on a stale one. oksvg supports a subset of SVG: plain paths, lines and shapes with
-fill and stroke attributes, no text, filters or CSS.
+`assets/logo/*.svg` is the only source of the icons: `template` (the monochrome tray glyph on every OS, in the tray's
+own colors: a macOS template image, white or black on Windows by the taskbar theme, a symbolic SVG on Linux that the
+tray host recolors; dimmed after a failed request), `color` (the notifications, the app icons, the favicon) and `error`
+(its gray variant). After a change to a master, `make icons` renders the PNG files (and writes the favicon and the
+symbolic SVG files), committed with the masters in one commit; `make check` fails on a stale one. oksvg supports a
+subset of SVG: plain paths, lines and shapes with fill and stroke attributes, no text, filters or CSS.
+
+## Patched dependencies
+
+A dependency that needs a change, or an unreleased upstream commit, comes from a maintainer's fork (`origin`, with
+the original project as the `upstream` remote): a `dras` branch, released as `v<upstream version>-dras.<n>` (a
+signed, annotated tag with a bullet changelog, and a GitHub release from it), taken through a `replace` in both
+`go.mod` files until an upstream release has it. Now: fyne.io/systray (`andras-tim/systray`).
+
+- Only upstreamable patches go into the fork: self-contained, in upstream style, with no name, value or behavior of
+  this app. Everything app-specific stays in this repo's own packages, behind the patched API.
+- Upstream PRs only on the maintainer's request; the change otherwise stays on the fork.
+- Follow upstream: check its default branch first (it may already have the fix, unreleased: then the `dras` branch
+  takes that commit instead of a patch), drop a patch upstream has taken over, and the `replace` once an upstream
+  release has everything.
 
 ## Running
 

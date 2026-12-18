@@ -31,6 +31,14 @@ func Languages() []string { return languages() }
 // the OS has no such API here (the caller then uses its own format).
 func FormatTime(t time.Time) string { return formatTime(t) }
 
+// DarkPanel reports whether the tray sits on a dark panel, for a tray icon in the matching color: the taskbar theme
+// on Windows, the desktop portal's color scheme on Linux (a fallback there: the symbolic icon follows the panel
+// itself). True when it cannot tell, and on macOS, whose menu bar recolors template icons itself.
+func DarkPanel() bool { return darkPanel() }
+
+// OnThemeChange calls f in its own goroutine after the panel switches between light and dark (Windows, Linux).
+func OnThemeChange(f func()) { onThemeChange(f) }
+
 // UserAgent is the User-Agent of the tray app: seqnum-tray/<version> (<OS> <version>; <arch>).
 func UserAgent(version string) string {
 	return fmt.Sprintf("seqnum-tray/%s (%s; %s)", version, osVersion(), runtime.GOARCH)

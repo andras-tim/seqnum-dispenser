@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"sync"
 	"syscall"
 	"time"
 	"unsafe"
@@ -14,6 +15,7 @@ import (
 	"git.sr.ht/~jackmordaunt/go-toast/v2/tmpl"
 	"git.sr.ht/~jackmordaunt/go-toast/v2/wintoast"
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 )
 
 // Fixed: Windows routes a click on our toasts back to this COM activator id.
@@ -144,4 +146,85 @@ func formatTime(t time.Time) string {
 		return ""
 	}
 	return date + " " + clock
+}
+
+// The taskbar's colors come from three places, checked in this order:
+//   - high contrast mode: the taskbar takes the window background of the contrast theme;
+//   - "Show accent color on Start and taskbar" (ColorPrevalence): the taskbar takes StartColorMenu (aabbggrr);
+//     Windows 10 offers it only with a dark taskbar, and ignores a value left on in light mode;
+//   - else the taskbar theme, SystemUsesLightTheme (AppsUseLightTheme is the apps'). Windows Server 2019 and
+//     older Windows 10 releases lack it: their taskbar is dark.
+const (
+	personalize  = `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`
+	accent       = `Software\Microsoft\Windows\CurrentVersion\Explorer\Accent`
+	highContrast = `Control Panel\Accessibility\HighContrast`
+
+	spiGetHighContrast = 0x0042
+	hcfHighContrastOn  = 0x1
+	colorWindow        = 5
+	firstWindows11     = 22000
+)
+
+var (
+	systemParametersInfo = user32.NewProc("SystemParametersInfoW")
+	getSysColor          = user32.NewProc("GetSysColor")
+)
+
+func darkPanel() bool {
+	var hc struct {
+		size, flags uint32
+		scheme      *uint16
+	}
+	hc.size = uint32(unsafe.Sizeof(hc))
+	if ok, _, _ := systemParametersInfo.Call(spiGetHighContrast, uintptr(hc.size), uintptr(unsafe.Pointer(&hc)), 0); ok != 0 &&
+		hc.flags&hcfHighContrastOn != 0 {
+		bgr, _, _ := getSysColor.Call(colorWindow)
+		return darkColor(uint8(bgr), uint8(bgr>>8), uint8(bgr>>16))
+	}
+	light, err := regDWORD(personalize, "SystemUsesLightTheme")
+	lightTaskbar := err == nil && light != 0
+	if on, err := regDWORD(personalize, "ColorPrevalence"); err == nil && on != 0 &&
+		(!lightTaskbar || windows.RtlGetVersion().BuildNumber >= firstWindows11) {
+		if abgr, err := regDWORD(accent, "StartColorMenu"); err == nil {
+			return darkColor(uint8(abgr), uint8(abgr>>8), uint8(abgr>>16))
+		}
+	}
+	return !lightTaskbar
+}
+
+func regDWORD(path, name string) (uint64, error) {
+	key, err := registry.OpenKey(registry.CURRENT_USER, path, registry.QUERY_VALUE)
+	if err != nil {
+		return 0, err
+	}
+	defer key.Close()
+	v, _, err := key.GetIntegerValue(name)
+	return v, err
+}
+
+// onThemeChange watches the registry keys behind darkPanel; any change of them (a wallpaper accent too) wakes a
+// watcher, f runs only when the result changes.
+func onThemeChange(f func()) {
+	var mu sync.Mutex
+	last := darkPanel()
+	for _, path := range []string{personalize, accent, highContrast} {
+		key, err := registry.OpenKey(registry.CURRENT_USER, path, registry.NOTIFY)
+		if err != nil {
+			continue
+		}
+		go func() {
+			defer key.Close()
+			// blocks until a value of the key changes
+			for windows.RegNotifyChangeKeyValue(windows.Handle(key), false, windows.REG_NOTIFY_CHANGE_LAST_SET, 0, false) == nil {
+				mu.Lock()
+				dark := darkPanel()
+				changed := dark != last
+				last = dark
+				mu.Unlock()
+				if changed {
+					f()
+				}
+			}
+		}()
+	}
 }

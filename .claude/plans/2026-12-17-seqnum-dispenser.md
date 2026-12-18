@@ -252,6 +252,16 @@ What changed against the design while building it, and why:
     kept the repo free of binary files, but every new user of the logo (the favicon, the notification popup) would
     have needed its own drawing code. The PNG files are committed rather than built, so the builds need no renderer and
     a review shows the rendered result; `icons-check` keeps them in step with the masters.
+  - The tray shows the bare ticket in the tray's own colors, not the OS theme's: a template image on macOS; on Windows
+    white or black by the taskbar's color: the high contrast window background, else the accent color when it is shown
+    on the taskbar (`ColorPrevalence`, `StartColorMenu`), else `SystemUsesLightTheme` (the taskbar; `AppsUseLightTheme`
+    is the apps'), watched with `RegNotifyChangeKeyValue`. The accent keys are not documented by Microsoft (community
+    sources only), so they need a check on a real Windows 11 before the rollout. On Linux a symbolic icon by name
+    (`IconThemePath` + `IconName`), which KDE Plasma and GNOME recolor to the panel. The desktop portal's color scheme
+    describes the apps, not the panel (a dark panel on a light theme is common), so it only picks the pixmap for hosts
+    that load no icon names. fyne/systray v1.12.2 has the two properties fixed to "" and garbles semi-transparent pixmap
+    pixels; its master has both fixed (`SetIconName`, `SetIconThemePath`, the NRGBA pixmap), so the client takes that
+    commit, tagged `v1.12.2-dras.1` on the `andras-tim/systray` fork, until the next release.
   - One retry with the same `Idempotency-Key` on a network error or a 5xx: it cannot get a second number.
   - A CLI mode (`-new`, `-history`) for scripts and for the smoke test against the real server.
 - **Go toolchain:** the latest Go release (`go` in `clients/go.mod`, CI takes its newest patch) for every build but

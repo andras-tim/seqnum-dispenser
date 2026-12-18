@@ -4,6 +4,7 @@ import (
 	"log"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"fyne.io/systray"
@@ -68,20 +69,41 @@ func (v *menuView) SetBusy(busy bool) {
 	}
 }
 
+var (
+	iconMu    sync.Mutex
+	iconStyle = icon.Color
+)
+
+// setIcon shows the ticket glyph in the colors of the tray: on macOS a template image, which the menu bar recolors;
+// on Windows white or black by the taskbar theme; on Linux a symbolic icon by name, which the tray host recolors to
+// its panel, with a white or black pixmap (by the desktop's color scheme) for hosts that load no icon names. An
+// error dims the glyph.
 func setIcon(style icon.Style) {
+	iconMu.Lock()
+	defer iconMu.Unlock()
+	iconStyle = style
+	failed := style == icon.Error
 	switch runtime.GOOS {
 	case "darwin":
-		// a template image follows the light / dark menu bar; an error shows the colored variant
-		if style == icon.Error {
-			systray.SetIcon(icon.PNG(32, icon.Error))
-		} else {
-			systray.SetTemplateIcon(icon.PNG(32, icon.Template), icon.PNG(32, icon.Color))
-		}
+		glyph := icon.Mono(32, false, failed)
+		systray.SetTemplateIcon(glyph, glyph)
 	case "windows":
-		systray.SetIcon(icon.ICO(style, 16, 20, 24, 32, 48))
+		systray.SetIcon(icon.MonoICO(platform.DarkPanel(), failed, 16, 20, 24, 32, 48))
 	default:
-		systray.SetIcon(icon.PNG(32, style))
+		systray.SetIcon(icon.Mono(32, platform.DarkPanel(), failed))
+		if dir := symbolicDir(); dir != "" {
+			name, _ := icon.Symbolic(failed)
+			setIconName(dir, name)
+		}
 	}
+}
+
+// refreshIcon redraws the current icon, after the panel switched between light and dark.
+func refreshIcon() {
+	iconMu.Lock()
+	style := iconStyle
+	iconMu.Unlock()
+	setIcon(style)
 }
 
 func runTray(client *api.Client, cfgErr error, text i18n.Messages) {
@@ -90,6 +112,7 @@ func runTray(client *api.Client, cfgErr error, text i18n.Messages) {
 
 func onReady(client *api.Client, cfgErr error, text i18n.Messages) {
 	setIcon(icon.Color)
+	platform.OnThemeChange(refreshIcon)
 	systray.SetTitle("")
 	view := &menuView{text: text}
 	view.title = systray.AddMenuItem(text.T(i18n.MenuTitle), "")

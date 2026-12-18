@@ -11,3 +11,5 @@ require (
 )
 
 require github.com/go-ole/go-ole v1.3.0 // indirect
+
+replace fyne.io/systray => github.com/andras-tim/systray v1.12.2-dras.1

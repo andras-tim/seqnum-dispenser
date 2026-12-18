@@ -203,3 +203,48 @@ func formatTime(time.Time) string { return "" }
 func osVersion() string {
 	return runtime.GOOS
 }
+
+const (
+	portalSettings = "org.freedesktop.portal.Settings"
+	appearance     = "org.freedesktop.appearance"
+)
+
+// darkPanel asks the desktop portal for the color scheme: 1 prefers dark, 2 light, 0 no preference.
+func darkPanel() bool {
+	conn, err := dbus.SessionBus()
+	if err != nil {
+		return true
+	}
+	var v dbus.Variant
+	if conn.Object("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop").
+		Call(portalSettings+".ReadOne", 0, appearance, "color-scheme").Store(&v) != nil {
+		return true
+	}
+	scheme, _ := v.Value().(uint32)
+	return scheme != 2
+}
+
+func onThemeChange(f func()) {
+	conn, err := dbus.SessionBus()
+	if err != nil {
+		return
+	}
+	if conn.AddMatchSignal(dbus.WithMatchInterface(portalSettings), dbus.WithMatchMember("SettingChanged")) != nil {
+		return
+	}
+	signals := make(chan *dbus.Signal, 8)
+	conn.Signal(signals)
+	go func() {
+		for s := range signals {
+			if s.Name != portalSettings+".SettingChanged" || len(s.Body) < 2 {
+				continue
+			}
+			if ns, _ := s.Body[0].(string); ns != appearance {
+				continue
+			}
+			if key, _ := s.Body[1].(string); key == "color-scheme" {
+				f()
+			}
+		}
+	}()
+}

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"image/png"
+	"strings"
 	"testing"
 )
 
@@ -66,6 +67,57 @@ func TestEveryStyleAndSize(t *testing.T) {
 			if b := img.Bounds(); b.Dx() != size || b.Dy() != size {
 				t.Errorf("%s-%d: size %v", names[style], size, b)
 			}
+		}
+	}
+}
+
+func TestMono(t *testing.T) {
+	full, _ := png.Decode(bytes.NewReader(Mono(32, true, false)))
+	dim, _ := png.Decode(bytes.NewReader(Mono(32, true, true)))
+	opaque := 0
+	for y := 0; y < 32; y++ {
+		for x := 0; x < 32; x++ {
+			r, _, _, a := full.At(x, y).RGBA()
+			if a == 0xffff {
+				opaque++
+				if r != 0xffff {
+					t.Fatalf("(%d,%d) not white", x, y)
+				}
+				if _, _, _, da := dim.At(x, y).RGBA(); da >= 0xffff/2 {
+					t.Fatalf("(%d,%d) not dimmed: %d", x, y, da)
+				}
+			}
+		}
+	}
+	if opaque < 50 {
+		t.Errorf("only %d opaque pixels", opaque)
+	}
+}
+
+func TestMonoICO(t *testing.T) {
+	data := MonoICO(false, false, 16, 32)
+	if n := binary.LittleEndian.Uint16(data[4:]); n != 2 {
+		t.Fatalf("%d entries", n)
+	}
+	off := binary.LittleEndian.Uint32(data[6+12:])
+	if !bytes.HasPrefix(data[off:], []byte("\x89PNG")) {
+		t.Fatal("first entry is not a PNG")
+	}
+}
+
+func TestSymbolic(t *testing.T) {
+	for _, dim := range []bool{false, true} {
+		name, svg := Symbolic(dim)
+		if !strings.HasSuffix(name, "-symbolic") {
+			t.Errorf("name %q: GNOME recolors only -symbolic icons", name)
+		}
+		for _, want := range []string{`id="current-color-scheme"`, `class="ColorScheme-Text"`, `fill="currentColor"`} {
+			if !bytes.Contains(svg, []byte(want)) {
+				t.Errorf("%s lacks %s", name, want)
+			}
+		}
+		if bytes.Contains(svg, []byte(`opacity=`)) != dim {
+			t.Errorf("%s: opacity only on the error icon", name)
 		}
 	}
 }

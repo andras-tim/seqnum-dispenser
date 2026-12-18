@@ -65,3 +65,7 @@ func osVersion() string {
 	defer C.free(unsafe.Pointer(c))
 	return "macOS " + C.GoString(c)
 }
+
+func darkPanel() bool { return true }
+
+func onThemeChange(func()) {}
