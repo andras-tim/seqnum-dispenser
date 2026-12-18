@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"strings"
 	"sync"
@@ -175,7 +174,13 @@ func (o *x11Owner) serve(conn *xgb.Conn) {
 }
 
 func openURL(url string) error {
-	return exec.Command("xdg-open", url).Start()
+	conn, err := dbus.SessionBus()
+	if err != nil {
+		return fmt.Errorf("session bus: %w", err)
+	}
+	// the desktop portal (KDE, GNOME, and the sandboxes) opens it in the default browser
+	portal := conn.Object("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop")
+	return portal.Call("org.freedesktop.portal.OpenURI.OpenURI", 0, "", url, map[string]dbus.Variant{}).Err
 }
 
 // POSIX order: LANGUAGE (a colon list), then LC_ALL, LC_MESSAGES, LANG.

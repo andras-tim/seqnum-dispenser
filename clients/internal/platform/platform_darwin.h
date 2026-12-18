@@ -8,5 +8,9 @@ int seqnum_copy_text(const char *text);
 char *seqnum_languages(void);
 // A time in the user's long date and short time format; the caller frees it.
 char *seqnum_format_time(double unix_seconds);
+// Opens a URL in the default browser; 0 when it could not.
+int seqnum_open_url(const char *url);
+// The macOS version, e.g. "15.5"; the caller frees it.
+char *seqnum_os_version(void);
 
 #endif

@@ -84,6 +84,19 @@ char *seqnum_languages(void) {
   return strdup([list UTF8String]);
 }
 
+int seqnum_open_url(const char *url) {
+  NSURL *u = [NSURL URLWithString:[NSString stringWithUTF8String:url]];
+  return u && [[NSWorkspace sharedWorkspace] openURL:u] ? 1 : 0;
+}
+
+char *seqnum_os_version(void) {
+  NSOperatingSystemVersion v = [[NSProcessInfo processInfo] operatingSystemVersion];
+  NSString *text = v.patchVersion ? [NSString stringWithFormat:@"%ld.%ld.%ld", (long)v.majorVersion,
+                                        (long)v.minorVersion, (long)v.patchVersion]
+                                  : [NSString stringWithFormat:@"%ld.%ld", (long)v.majorVersion, (long)v.minorVersion];
+  return strdup([text UTF8String]);
+}
+
 char *seqnum_format_time(double unix_seconds) {
   NSDateFormatter *f = [[NSDateFormatter alloc] init];
   f.dateStyle = NSDateFormatterLongStyle;

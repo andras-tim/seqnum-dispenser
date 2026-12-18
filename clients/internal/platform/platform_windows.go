@@ -3,14 +3,16 @@
 package platform
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
-	"os/exec"
 	"syscall"
 	"time"
 	"unsafe"
 
 	toast "git.sr.ht/~jackmordaunt/go-toast/v2"
+	"git.sr.ht/~jackmordaunt/go-toast/v2/tmpl"
+	"git.sr.ht/~jackmordaunt/go-toast/v2/wintoast"
 	"golang.org/x/sys/windows"
 )
 
@@ -26,8 +28,16 @@ func initPlatform(name string) error {
 }
 
 func notify(title, body string) error {
-	n := toast.Notification{AppID: appName, Title: title, Body: body}
-	return n.Push()
+	// Notification.Push falls back to a PowerShell script; the WinRT call alone, without it
+	n := toast.Notification{
+		AppID: appName, Title: title, Body: body,
+		ActivationType: toast.Foreground, Duration: toast.Short, Audio: toast.Default,
+	}
+	var xml bytes.Buffer
+	if err := tmpl.XMLTemplate.Execute(&xml, &n); err != nil {
+		return err
+	}
+	return wintoast.Push(appName, xml.String())
 }
 
 var (
@@ -87,7 +97,11 @@ func openURL(url string) error {
 	if url == "" {
 		return errors.New("no URL")
 	}
-	return exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
+	file, err := windows.UTF16PtrFromString(url)
+	if err != nil {
+		return err
+	}
+	return windows.ShellExecute(0, windows.StringToUTF16Ptr("open"), file, nil, nil, windows.SW_SHOWNORMAL)
 }
 
 func osVersion() string {
