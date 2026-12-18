@@ -116,7 +116,7 @@ func (c *Controller) NewNumber() (api.Issued, error) {
 	key := api.NewIdempotencyKey()
 	var issued api.Issued
 	var err error
-	for attempt := range 2 { // a retry with the same key cannot get a second number
+	for attempt := 0; attempt < 2; attempt++ { // a retry with the same key cannot get a second number
 		ctx, cancel := c.ctx()
 		issued, err = c.Numbers.New(ctx, key)
 		cancel()

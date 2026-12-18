@@ -113,6 +113,7 @@ func onReady(client *api.Client, cfgErr error, text i18n.Messages) {
 	}
 
 	for i, item := range view.recent {
+		i, item := i, item // the Go 1.20 build of the old Macs has a shared loop variable
 		go func() {
 			for range item.ClickedCh {
 				if err := ctrl.CopyRecent(i); err != nil {

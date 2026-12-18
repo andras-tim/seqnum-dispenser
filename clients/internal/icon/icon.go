@@ -10,6 +10,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"math"
 )
 
 // Style selects the colors of the glyph.
@@ -41,8 +42,8 @@ func inside(x, y, stroke float64) bool {
 // coverage is the share of a pixel on the glyph (4x4 supersampling, for smooth edges).
 func coverage(px, py, size int, stroke float64) float64 {
 	hits := 0
-	for sy := range 4 {
-		for sx := range 4 {
+	for sy := 0; sy < 4; sy++ {
+		for sx := 0; sx < 4; sx++ {
 			x := (float64(px) + (float64(sx)+0.5)/4) / float64(size)
 			y := (float64(py) + (float64(sy)+0.5)/4) / float64(size)
 			if inside(x, y, stroke) {
@@ -56,8 +57,8 @@ func coverage(px, py, size int, stroke float64) float64 {
 // Image draws the icon at size x size pixels.
 func Image(size int, style Style) *image.NRGBA {
 	img := image.NewNRGBA(image.Rect(0, 0, size, size))
-	for py := range size {
-		for px := range size {
+	for py := 0; py < size; py++ {
+		for px := 0; px < size; px++ {
 			switch style {
 			case Template:
 				if a := coverage(px, py, size, 0.16); a > 0 {
@@ -71,7 +72,7 @@ func Image(size int, style Style) *image.NRGBA {
 				}
 				if fill > 0 {
 					c := uint8(255 - (255-30)*(1-fill))
-					img.SetNRGBA(px, py, color.NRGBA{c, c, c, uint8(max(outline, fill) * 255)})
+					img.SetNRGBA(px, py, color.NRGBA{c, c, c, uint8(math.Max(outline, fill) * 255)})
 				}
 			}
 		}

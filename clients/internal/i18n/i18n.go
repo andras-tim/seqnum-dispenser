@@ -6,7 +6,6 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -78,7 +77,7 @@ func Load(lang string) (Messages, error) {
 func For(tags []string) Messages {
 	lang := Languages[0]
 	for _, tag := range tags {
-		if p := primary(tag); slices.Contains(Languages, p) {
+		if p := primary(tag); contains(Languages, p) {
 			lang = p
 			break
 		}
@@ -88,6 +87,15 @@ func For(tags []string) Messages {
 		panic(err) // the embedded files are checked by the tests
 	}
 	return m
+}
+
+func contains(list []string, s string) bool {
+	for _, v := range list {
+		if v == s {
+			return true
+		}
+	}
+	return false
 }
 
 func primary(tag string) string {
