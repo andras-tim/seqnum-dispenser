@@ -66,6 +66,7 @@ build-mac:
 dist-mac: build-mac
 	cd $(DIST)/mac && rm -f ../seqnum-tray-macos-universal.zip && \
 		ditto -c -k --keepParent "Seqnum Tray.app" ../seqnum-tray-macos-universal.zip
+	./mac/build-pkg.sh "$(DIST)/mac/Seqnum Tray.app" "$(DIST)/seqnum-tray-macos-universal.pkg"
 
 # macOS 10.13+ (Intel): Go 1.20 and go.legacy.mod; newer Go needs macOS 13
 build-mac-legacy:
@@ -74,6 +75,7 @@ build-mac-legacy:
 dist-mac-legacy: build-mac-legacy
 	cd $(DIST)/mac-legacy && rm -f ../seqnum-tray-macos-legacy-x86_64.zip && \
 		ditto -c -k --keepParent "Seqnum Tray.app" ../seqnum-tray-macos-legacy-x86_64.zip
+	./mac/build-pkg.sh "$(DIST)/mac-legacy/Seqnum Tray.app" "$(DIST)/seqnum-tray-macos-legacy-x86_64.pkg"
 
 # The shared code still builds and passes its tests with Go 1.20 (the darwin cgo part only on a Mac).
 check-legacy:

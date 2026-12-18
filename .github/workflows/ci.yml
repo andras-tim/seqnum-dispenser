@@ -73,7 +73,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: seqnum-tray-macos
-          path: clients/dist/seqnum-tray-macos-universal.zip
+          path: |
+            clients/dist/seqnum-tray-macos-universal.zip
+            clients/dist/seqnum-tray-macos-universal.pkg
 
   # macOS 10.13+ (Intel): Go 1.20, go.legacy.mod; the x86_64 binary runs under Rosetta on the arm64 runner
   clients-mac-legacy:
@@ -98,4 +100,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: seqnum-tray-macos-legacy
-          path: clients/dist/seqnum-tray-macos-legacy-x86_64.zip
+          path: |
+            clients/dist/seqnum-tray-macos-legacy-x86_64.zip
+            clients/dist/seqnum-tray-macos-legacy-x86_64.pkg

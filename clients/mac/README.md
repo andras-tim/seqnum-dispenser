@@ -12,7 +12,11 @@
   tied to it.
 - Notifications need the app bundle: macOS asks the user once at the first start. While the user has them denied
   (macOS 10.14+), the menu shows "Turn on notifications...", which opens the app's page of the Notifications settings.
-- Config: `/Library/Application Support/seqnum-dispenser/config.json`. Start at login: a LaunchAgent or a login
-  item, created by whatever installs the app.
+- `make dist-mac` / `dist-mac-legacy` also build an installer package (`mac/build-pkg.sh`) next to each zip: the
+  app goes to `/Applications/Utilities` (a helper, not a front app; relocation off, so Installer never updates a copy
+  elsewhere), its LaunchAgent to `/Library/LaunchAgents` (every GUI login), and a postinstall restarts it in the
+  console session. `installer -pkg <file> -target /`, or a double click (ad-hoc signed: right click > Open).
+- Config: `/Library/Application Support/seqnum-dispenser/config.json`, written by whatever installs the app; the
+  package has none.
 - macOS 15 and later ask each user for Local Network access the first time the app reaches a server on the local
   network.

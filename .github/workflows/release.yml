@@ -64,7 +64,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: mac
-          path: clients/dist/seqnum-tray-macos-universal.zip
+          path: |
+            clients/dist/seqnum-tray-macos-universal.zip
+            clients/dist/seqnum-tray-macos-universal.pkg
 
   mac-legacy:
     needs: verify
@@ -81,7 +83,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: mac-legacy
-          path: clients/dist/seqnum-tray-macos-legacy-x86_64.zip
+          path: |
+            clients/dist/seqnum-tray-macos-legacy-x86_64.zip
+            clients/dist/seqnum-tray-macos-legacy-x86_64.pkg
 
   publish:
     needs: [image, windows, mac, mac-legacy]

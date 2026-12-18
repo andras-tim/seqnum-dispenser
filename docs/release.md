@@ -15,8 +15,9 @@ One version for the repo: `server/pyproject.toml` holds it, the clients take it 
    ```
 
 3. The `Release` workflow checks the tag against the package version, pushes the server image
-   (`ghcr.io/<owner>/<repo>/server:<X.Y.Z>` and `:latest`), builds the Windows and macOS zips (universal for macOS 13+,
-   x86_64 for macOS 10.13+) and creates the GitHub release from the tag's message with the zips attached.
+   (`ghcr.io/<owner>/<repo>/server:<X.Y.Z>` and `:latest`), builds the Windows zip, the macOS zips and installer
+   packages (universal for macOS 13+, x86_64 for macOS 10.13+) and creates the GitHub release from the tag's message
+   with them attached.
 
 The macOS app is ad-hoc signed, not notarized: a first start from a download needs a right click > Open, or the
 quarantine attribute removed (`xattr -dr com.apple.quarantine "Seqnum Tray.app"`) by whatever installs it.
