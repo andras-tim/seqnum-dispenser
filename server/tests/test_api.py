@@ -71,6 +71,26 @@ def test_user_history_filters_on_username(client):
     assert client.get("/api/history/nobody").json() == {"items": [], "page": 1, "size": 20, "total": 0}
 
 
+def test_history_sorts_on_a_column(client):
+    for user in ["carol", "alice", "bob", "alice"]:
+        new(client, user=user)
+
+    def by(sort):
+        items = client.get("/api/history", params={"sort": sort}).json()["items"]
+        return [(i["username"], i["n"]) for i in items]
+
+    assert by("user") == [("alice", 4), ("alice", 2), ("bob", 3), ("carol", 1)]
+    assert by("-user") == [("carol", 1), ("bob", 3), ("alice", 4), ("alice", 2)]
+    assert [n for _, n in by("number")] == [1, 2, 3, 4]
+    assert [n for _, n in by("-number")] == [4, 3, 2, 1]
+    assert client.get("/api/history/alice", params={"sort": "number"}).json()["items"][0]["n"] == 2
+
+
+@pytest.mark.parametrize("sort", ["name", "--user", "user;drop", ""])
+def test_history_rejects_an_unknown_sort(client, sort):
+    assert client.get("/api/history", params={"sort": sort}).status_code == 422
+
+
 @pytest.mark.parametrize("params", [{"page": 0}, {"size": 0}, {"size": 101}])
 def test_history_rejects_bad_paging(client, params):
     assert client.get("/api/history", params=params).status_code == 422

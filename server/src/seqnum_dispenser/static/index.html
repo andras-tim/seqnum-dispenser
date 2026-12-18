@@ -19,12 +19,16 @@
       <table>
         <thead>
           <tr>
-            <th scope="col" data-i18n="col_number">Number</th>
-            <th scope="col" data-i18n="col_time">Time</th>
-            <th scope="col" data-i18n="col_user">User</th>
-            <th scope="col" data-i18n="col_host">Machine</th>
-            <th scope="col" data-i18n="col_ip">IP address</th>
-            <th scope="col" data-i18n="col_client">Client</th>
+            <th scope="col" data-sort="number">
+              <button type="button" data-i18n="col_number">Number</button>
+            </th>
+            <th scope="col" data-sort="time"><button type="button" data-i18n="col_time">Time</button></th>
+            <th scope="col" data-sort="user"><button type="button" data-i18n="col_user">User</button></th>
+            <th scope="col" data-sort="host"><button type="button" data-i18n="col_host">Machine</button></th>
+            <th scope="col" data-sort="ip"><button type="button" data-i18n="col_ip">IP address</button></th>
+            <th scope="col" data-sort="client">
+              <button type="button" data-i18n="col_client">Client</button>
+            </th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>

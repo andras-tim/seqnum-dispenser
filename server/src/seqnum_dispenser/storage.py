@@ -57,6 +57,17 @@ class ImportRefused(Exception):
     pass
 
 
+# The sortable columns of the history; issued_at follows the number, so "time" sorts like "number".
+SORT_KEYS: dict[str, tuple[str, ...]] = {
+    "number": ("year", "n"),
+    "time": ("issued_at",),
+    "user": ("username",),
+    "host": ("host",),
+    "ip": ("remote_addr",),
+    "client": ("user_agent",),
+}
+
+
 class Store:
     def __init__(self, path: str | Path, keep_old_years: int, clock: Clock) -> None:
         self.path = str(path)
@@ -189,7 +200,17 @@ class Store:
         issued = Issued(year, n, issued_at, username, host, remote_addr, user_agent)
         return IssueResult(issued, replayed=False)
 
-    def history(self, username: str | None = None, page: int = 1, size: int = 20) -> tuple[list[Issued], int]:
+    def history(
+        self, username: str | None = None, page: int = 1, size: int = 20, sort: str = "-number"
+    ) -> tuple[list[Issued], int]:
+        """A page of the log, newest first by default; `sort` is a SORT_KEYS key, `-` first for descending."""
+        key = sort.removeprefix("-")
+        if key not in SORT_KEYS:
+            raise ValueError(f"unknown sort key {sort!r}")
+        direction = "DESC" if sort.startswith("-") else "ASC"
+        order = ", ".join(f"{column} {direction}" for column in SORT_KEYS[key])
+        if key != "number":
+            order += ", year DESC, n DESC"  # a stable order within equal values
         with self._connect() as conn:
             years = self._years(conn)
             if not years:
@@ -198,7 +219,7 @@ class Store:
             where, params = ("WHERE username = ?", [username]) if username is not None else ("", [])
             total = conn.execute(f"SELECT count(*) FROM ({union}) {where}", params).fetchone()[0]
             rows = conn.execute(
-                f"SELECT * FROM ({union}) {where} ORDER BY year DESC, n DESC LIMIT ? OFFSET ?",
+                f"SELECT * FROM ({union}) {where} ORDER BY {order} LIMIT ? OFFSET ?",
                 [*params, size, (page - 1) * size],
             ).fetchall()
         return [self._row(row["year"], row) for row in rows], total

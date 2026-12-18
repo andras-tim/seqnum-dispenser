@@ -1,6 +1,8 @@
 import {
   LANGUAGES,
   formatTime,
+  nextSort,
+  sortState,
   historyUrl,
   pageCount,
   pageLink,
@@ -57,7 +59,7 @@ function cell(text, className) {
 function userCell(username) {
   const td = document.createElement("td");
   const a = document.createElement("a");
-  a.href = pageLink({ user: username, page: 1 });
+  a.href = pageLink({ user: username, page: 1, sort: state.sort });
   a.textContent = username;
   td.append(a);
   return td;
@@ -70,6 +72,15 @@ function timeCell(iso, now) {
 }
 
 let shown = null;
+
+/** The column headers sort: a click loads the first page in the new order. */
+function wireSorting() {
+  for (const th of document.querySelectorAll("th[data-sort]")) {
+    th.setAttribute("aria-sort", sortState(state.sort, th.dataset.sort));
+    th.querySelector("button").onclick = () =>
+      window.location.assign(pageLink({ ...state, page: 1, sort: nextSort(state.sort, th.dataset.sort) }));
+  }
+}
 
 function render(data) {
   shown = data;
@@ -102,6 +113,7 @@ function render(data) {
 
 async function load() {
   await localize();
+  wireSorting();
   try {
     if (state.user) showFilter(state.user);
     const resp = await fetch(historyUrl(state));
@@ -113,5 +125,5 @@ async function load() {
 }
 
 load();
-// the relative times move on
-setInterval(() => shown && render(shown), 60000);
+// the relative times move on, by the second within the first minute
+setInterval(() => shown && render(shown), 1000);
