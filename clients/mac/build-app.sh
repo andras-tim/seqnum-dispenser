@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build "Seqnum Tray.app": cgo builds for arm64 and amd64, one universal binary (lipo), an .icns from the generated
 # icon, and an ad-hoc signature. macOS only (needs Xcode's command line tools).
-# LEGACY=1: the build for macOS 10.13+ (Intel only), with Go 1.20 and go.legacy.mod; newer Go needs macOS 12.
+# LEGACY=1: the build for macOS 10.13+ (Intel only), with Go 1.20 and go.legacy.mod; newer Go needs macOS 13.
 set -eu
 version="$1"
 out="$2"
@@ -19,7 +19,7 @@ cd "$clients"
 if [ "${LEGACY:-}" = 1 ]; then
     archs=amd64 min_system=10.13 gotool="env GO_VERSION=1.20 GOFLAGS=-modfile=go.legacy.mod ./scripts/go.sh"
 else
-    archs="arm64 amd64" min_system=12.0 gotool="./scripts/go.sh"
+    archs="arm64 amd64" min_system=13.0 gotool="./scripts/go.sh"
 fi
 for arch in $archs; do
     CGO_ENABLED=1 GOOS=darwin GOARCH="$arch" MACOSX_DEPLOYMENT_TARGET="$min_system" \

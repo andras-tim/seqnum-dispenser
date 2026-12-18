@@ -2,7 +2,7 @@
 
 - `make dist-mac` (on a Mac with Xcode's command line tools) builds `Seqnum Tray.app`: a universal binary
   (arm64 + x86_64, cgo for AppKit and UserNotifications), `LSUIElement` (menu bar only, no Dock icon), an ad-hoc
-  signature, zipped with `ditto`. It needs macOS 12 or later (Go's minimum).
+  signature, zipped with `ditto`. It needs macOS 13 or later (Go's minimum).
 - `make dist-mac-legacy` builds the same app for macOS 10.13 and later, Intel only
   (`seqnum-tray-macos-legacy-x86_64.zip`): Go 1.20, the last release for macOS 10.13, with `go.legacy.mod`.
   Notifications fall back to `NSUserNotification` before macOS 10.14; the build fails if UserNotifications is not

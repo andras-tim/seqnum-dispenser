@@ -31,6 +31,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: clients/go.mod
+          check-latest: true
           cache-dependency-path: clients/go.sum
       - uses: actions/setup-python@v7
         with:
@@ -56,6 +57,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: clients/go.mod
+          check-latest: true
           cache-dependency-path: clients/go.sum
       - uses: actions/setup-python@v7
         with:

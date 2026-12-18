@@ -1,6 +1,6 @@
 module github.com/andras-tim/seqnum-dispenser/clients/tools/genicons
 
-go 1.26.0
+go 1.27
 
 require (
 	github.com/srwiley/oksvg v0.1.0
