@@ -88,6 +88,11 @@ def test_static_ui_is_served(client):
     assert client.get("/style.css").status_code == 200
 
 
+def test_ui_files_are_revalidated(client):
+    for path in ("/", "/app.js", "/lang/hu.json"):
+        assert client.get(path).headers["cache-control"] == "no-cache", path
+
+
 def test_ui_texts_are_served_in_utf8(client):
     resp = client.get("/lang/hu.json")
     assert resp.status_code == 200
