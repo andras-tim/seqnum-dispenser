@@ -21,6 +21,9 @@ chmod 755 "$work/scripts/postinstall"
 # Installer moves a bundle to wherever it finds one with the same id ("relocation"): keep it at its own path.
 pkgbuild --analyze --root "$work/root" "$work/component.plist"
 plutil -replace 0.BundleIsRelocatable -bool NO "$work/component.plist"
+# Installer also skips a bundle whose installed copy has a higher CFBundleShortVersionString (a stray local
+# build): the package always installs its own version.
+plutil -replace 0.BundleIsVersionChecked -bool NO "$work/component.plist"
 pkgbuild --root "$work/root" --component-plist "$work/component.plist" --scripts "$work/scripts" \
     --identifier "$bundle_id" --version "$short" --install-location / "$out"
 for f in './Applications/Utilities/Seqnum Tray.app' "./Library/LaunchAgents/$bundle_id.plist"; do
