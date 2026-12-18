@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os/exec"
 	"syscall"
+	"time"
 	"unsafe"
 
 	toast "git.sr.ht/~jackmordaunt/go-toast/v2"
@@ -41,6 +42,8 @@ var (
 	globalLock       = kernel32.NewProc("GlobalLock")
 	globalUnlock     = kernel32.NewProc("GlobalUnlock")
 	rtlMoveMemory    = kernel32.NewProc("RtlMoveMemory")
+	getDateFormatEx  = kernel32.NewProc("GetDateFormatEx")
+	getTimeFormatEx  = kernel32.NewProc("GetTimeFormatEx")
 )
 
 const (
@@ -98,4 +101,33 @@ func languages() []string {
 		return nil
 	}
 	return tags
+}
+
+const (
+	dateLongDate  = 0x2 // DATE_LONGDATE
+	timeNoSeconds = 0x2 // TIME_NOSECONDS
+)
+
+// The user's long date and short time (no seconds), as the regional settings format them.
+func formatTime(t time.Time) string {
+	t = t.Local()
+	st := windows.Systemtime{
+		Year: uint16(t.Year()), Month: uint16(t.Month()), DayOfWeek: uint16(t.Weekday()), Day: uint16(t.Day()),
+		Hour: uint16(t.Hour()), Minute: uint16(t.Minute()), Second: uint16(t.Second()),
+	}
+	format := func(proc *windows.LazyProc, flags uintptr) string {
+		var buf [128]uint16
+		// a nil locale name is LOCALE_NAME_USER_DEFAULT
+		n, _, _ := proc.Call(0, flags, uintptr(unsafe.Pointer(&st)), 0, uintptr(unsafe.Pointer(&buf[0])),
+			uintptr(len(buf)), 0)
+		if n == 0 {
+			return ""
+		}
+		return windows.UTF16ToString(buf[:n])
+	}
+	date, clock := format(getDateFormatEx, dateLongDate), format(getTimeFormatEx, timeNoSeconds)
+	if date == "" || clock == "" {
+		return ""
+	}
+	return date + " " + clock
 }

@@ -208,7 +208,7 @@ func TestRefreshErrorShowsStatus(t *testing.T) {
 }
 
 func TestLabelWithoutTimeIsTheNumber(t *testing.T) {
-	if got := Label(api.Issued{Number: "2026-0001"}, nil, i18n.For(nil)); got != "2026-0001" {
+	if got := Label(api.Issued{Number: "2026-0001"}, nil, i18n.For(nil).Date); got != "2026-0001" {
 		t.Error(got)
 	}
 }
@@ -223,8 +223,20 @@ func TestHungarianTexts(t *testing.T) {
 	if want := "Következő sorszám: " + got.Number + " | A vágólapra másolva."; p.notified[0] != want {
 		t.Errorf("notified %q, want %q", p.notified[0], want)
 	}
-	label := Label(got, time.UTC, c.Text)
+	label := Label(got, time.UTC, c.format)
 	if want := got.Number + "   jún. 1. 08:00"; label != want {
 		t.Errorf("label %q, want %q", label, want)
+	}
+}
+
+func TestOSTimeFormatWins(t *testing.T) {
+	c, _, _, _ := setup()
+	c.FormatTime = func(time.Time) string { return "OS" }
+	if got := c.format(time.Now()); got != "OS" {
+		t.Errorf("%q", got)
+	}
+	c.FormatTime = func(time.Time) string { return "" }
+	if got := c.format(time.Date(2026, 12, 17, 10, 42, 0, 0, time.UTC)); got != "Dec 17 10:42" {
+		t.Errorf("fallback %q", got)
 	}
 }

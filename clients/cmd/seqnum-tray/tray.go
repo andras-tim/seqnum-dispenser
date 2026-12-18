@@ -91,7 +91,7 @@ func onReady(client *api.Client, cfgErr error, text i18n.Messages) {
 	quitItem := systray.AddMenuItem(text.T(i18n.Quit), "")
 	view.SetBusy(false)
 
-	ctrl := &tray.Controller{Numbers: client, Platform: platform.Native{}, View: view, Text: text}
+	ctrl := &tray.Controller{Numbers: client, Platform: platform.Native{}, View: view, Text: text, FormatTime: platform.FormatTime}
 	if cfgErr != nil {
 		view.SetStatus(cfgErr.Error())
 		newItem.Disable()

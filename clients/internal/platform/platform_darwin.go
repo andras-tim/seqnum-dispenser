@@ -14,6 +14,7 @@ import (
 	"errors"
 	"os/exec"
 	"strings"
+	"time"
 	"unsafe"
 )
 
@@ -47,6 +48,12 @@ func languages() []string {
 	c := C.seqnum_languages()
 	defer C.free(unsafe.Pointer(c))
 	return strings.Split(C.GoString(c), ",")
+}
+
+func formatTime(t time.Time) string {
+	c := C.seqnum_format_time(C.double(float64(t.UnixNano()) / 1e9))
+	defer C.free(unsafe.Pointer(c))
+	return C.GoString(c)
 }
 
 func osVersion() string {
