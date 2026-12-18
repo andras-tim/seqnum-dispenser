@@ -19,6 +19,8 @@ import (
 const (
 	refreshEvery = 5 * time.Minute
 	relabelEvery = time.Second // the relative times move on; the menu changes only when a label does
+	// the user may switch notifications on or off in the OS settings while the app runs
+	notifyCheckEvery = 5 * time.Second
 )
 
 // menuView adapts the systray menu to tray.View.
@@ -120,6 +122,9 @@ func onReady(client *api.Client, cfgErr error, text i18n.Messages) {
 	view.status = systray.AddMenuItem("", "")
 	view.status.Disable()
 	view.status.Hide()
+	notifyItem := systray.AddMenuItem(text.T(i18n.EnableNotify), text.T(i18n.EnableHint))
+	notifyItem.Hide()
+	go notifyLoop(notifyItem)
 	for i := range view.recent {
 		view.recent[i] = systray.AddMenuItem("", text.T(i18n.CopyAgainHint))
 		view.recent[i].Hide()
@@ -166,6 +171,33 @@ func onReady(client *api.Client, cfgErr error, text i18n.Messages) {
 			}
 		}
 	}()
+}
+
+// notifyLoop shows the item only while the OS blocks the app's notifications; a click opens the settings page.
+func notifyLoop(item *systray.MenuItem) {
+	shown := false
+	check := func() {
+		if blocked := platform.NotificationsBlocked(); blocked != shown {
+			shown = blocked
+			if blocked {
+				item.Show()
+			} else {
+				item.Hide()
+			}
+		}
+	}
+	check()
+	ticker := time.NewTicker(notifyCheckEvery)
+	for {
+		select {
+		case <-ticker.C:
+			check()
+		case <-item.ClickedCh:
+			if err := platform.OpenNotificationSettings(); err != nil {
+				log.Printf("notification settings: %v", err)
+			}
+		}
+	}
 }
 
 func issue(ctrl *tray.Controller) {

@@ -39,6 +39,13 @@ func DarkPanel() bool { return darkPanel() }
 // OnThemeChange calls f in its own goroutine after the panel switches between light and dark (Windows, Linux).
 func OnThemeChange(f func()) { onThemeChange(f) }
 
+// NotificationsBlocked reports whether the user has turned this app's notifications off in the OS settings, where
+// the OS keeps such a switch (macOS 10.14+, Windows); false elsewhere and when it cannot tell.
+func NotificationsBlocked() bool { return notificationsBlocked() }
+
+// OpenNotificationSettings opens the OS settings page where this app's notifications are turned back on.
+func OpenNotificationSettings() error { return openNotificationSettings() }
+
 // UserAgent is the User-Agent of the tray app: seqnum-tray/<version> (<OS> <version>; <arch>).
 func UserAgent(version string) string {
 	return fmt.Sprintf("seqnum-tray/%s (%s; %s)", version, osVersion(), runtime.GOARCH)

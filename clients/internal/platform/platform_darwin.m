@@ -73,6 +73,34 @@ void seqnum_notify(const char *title, const char *body) {
   }
 }
 
+int seqnum_notifications_blocked(void) {
+  if (@available(macOS 10.14, *)) {
+    __block int blocked = 0;
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    [[UNUserNotificationCenter currentNotificationCenter]
+        getNotificationSettingsWithCompletionHandler:^(UNNotificationSettings *settings) {
+          blocked = settings.authorizationStatus == UNAuthorizationStatusDenied ? 1 : 0;
+          dispatch_semaphore_signal(done);
+        }];
+    if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC)) != 0) {
+      return 0;
+    }
+    return blocked;
+  }
+  return 0;
+}
+
+int seqnum_open_notification_settings(void) {
+  NSString *url = @"x-apple.systempreferences:com.apple.preference.notifications";
+  if (@available(macOS 13.0, *)) {
+    // System Settings opens the app's own page by its bundle id
+    url = [NSString stringWithFormat:@"x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=%@",
+                                     [[NSBundle mainBundle] bundleIdentifier] ?: @""];
+  }
+  NSURL *u = [NSURL URLWithString:url];
+  return u && [[NSWorkspace sharedWorkspace] openURL:u] ? 1 : 0;
+}
+
 int seqnum_copy_text(const char *text) {
   NSPasteboard *pb = [NSPasteboard generalPasteboard];
   [pb clearContents];

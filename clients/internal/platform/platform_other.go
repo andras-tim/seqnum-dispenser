@@ -200,6 +200,11 @@ func languages() []string {
 // The POSIX LC_TIME format is reachable only through libc (cgo); the caller's own format is used.
 func formatTime(time.Time) string { return "" }
 
+// The freedesktop notification servers have no per-app permission to ask about.
+func notificationsBlocked() bool { return false }
+
+func openNotificationSettings() error { return errors.New("no notification settings to open") }
+
 func osVersion() string {
 	return runtime.GOOS
 }

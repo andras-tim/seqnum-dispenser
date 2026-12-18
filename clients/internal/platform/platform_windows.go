@@ -42,6 +42,23 @@ func notify(title, body string) error {
 	return wintoast.Push(appName, xml.String())
 }
 
+// The per-user switches of Settings, Notifications: all apps, then this app (by its AppUserModelID).
+const (
+	pushNotifications = `Software\Microsoft\Windows\CurrentVersion\PushNotifications`
+	appNotifications  = `Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\`
+)
+
+// A missing value means on.
+func notificationsBlocked() bool {
+	if v, err := regDWORD(pushNotifications, "ToastEnabled"); err == nil && v == 0 {
+		return true
+	}
+	v, err := regDWORD(appNotifications+appName, "Enabled")
+	return err == nil && v == 0
+}
+
+func openNotificationSettings() error { return openURL("ms-settings:notifications") }
+
 var (
 	user32           = windows.NewLazySystemDLL("user32.dll")
 	kernel32         = windows.NewLazySystemDLL("kernel32.dll")

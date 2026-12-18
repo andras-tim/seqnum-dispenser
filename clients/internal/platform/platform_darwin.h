@@ -3,6 +3,10 @@
 
 void seqnum_notify_init(void);
 void seqnum_notify(const char *title, const char *body);
+// 1 when the user denied notifications (macOS 10.14+), else 0.
+int seqnum_notifications_blocked(void);
+// Opens this app's page of the Notifications settings; 0 when it could not.
+int seqnum_open_notification_settings(void);
 int seqnum_copy_text(const char *text);
 // The preferred languages, comma separated; the caller frees it.
 char *seqnum_languages(void);

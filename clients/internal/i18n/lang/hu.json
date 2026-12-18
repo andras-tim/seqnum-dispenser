@@ -25,5 +25,7 @@
   "minutes_ago_one": "{{count}} perce",
   "minutes_ago_other": "{{count}} perce",
   "hours_ago_one": "{{count}} órája",
-  "hours_ago_other": "{{count}} órája"
+  "hours_ago_other": "{{count}} órája",
+  "enable_notifications": "Értesítések bekapcsolása...",
+  "enable_notifications_hint": "Az app értesítései ki vannak kapcsolva a rendszerbeállításokban"
 }

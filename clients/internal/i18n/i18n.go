@@ -38,8 +38,10 @@ const (
 	SecondsAgo    = "seconds_ago" // plural: _one, _other; {{count}}
 	MinutesAgo    = "minutes_ago" // plural: _one, _other; {{count}}
 	HoursAgo      = "hours_ago"   // plural: _one, _other; {{count}}
-	months        = "months"      // twelve short names, space separated
-	date          = "date"        // {{month}} {{day}} {{time}}
+	EnableNotify  = "enable_notifications"
+	EnableHint    = "enable_notifications_hint"
+	months        = "months" // twelve short names, space separated
+	date          = "date"   // {{month}} {{day}} {{time}}
 )
 
 // Keys lists every key the code uses; the tests check that each language has them all.
@@ -47,7 +49,7 @@ var Keys = []string{
 	AppName, TooltipIdle, TooltipBusy, CopyAgainHint, NewNumber, NewNumberHint, OpenHistory, OpenHint, Quit,
 	Busy, NoSuchNumber, RequestFailed, NoNewNumber, Copied, NotCopied, NextNumber, Unreachable, MenuTitle,
 	NoNumbers, SecondsAgo + "_one", SecondsAgo + "_other", MinutesAgo + "_one", MinutesAgo + "_other", HoursAgo + "_one", HoursAgo + "_other", months,
-	date,
+	date, EnableNotify, EnableHint,
 }
 
 // Languages are the ones with a file; English is the fallback, Hungarian is always complete too.

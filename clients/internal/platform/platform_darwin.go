@@ -30,6 +30,15 @@ func notify(title, body string) error {
 	return nil
 }
 
+func notificationsBlocked() bool { return C.seqnum_notifications_blocked() != 0 }
+
+func openNotificationSettings() error {
+	if C.seqnum_open_notification_settings() == 0 {
+		return errors.New("could not open the notification settings")
+	}
+	return nil
+}
+
 func copyText(text string) error {
 	ct := C.CString(text)
 	defer C.free(unsafe.Pointer(ct))
