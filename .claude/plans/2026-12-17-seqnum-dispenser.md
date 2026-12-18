@@ -268,5 +268,8 @@ What changed against the design while building it, and why:
   the macOS 10.13 one, which needs Go 1.20 (`go.legacy.mod`). Go 1.27 needs macOS 13: every Mac but the 10.13 ones
   runs 13 or later, and those take the legacy build. `clients/scripts/go.sh` uses the `golang` Docker image when the
   local Go is older.
-- **Not tested automatically:** the tray menu itself and the OS notifications; CI builds the macOS bundle and runs its
-  binary's CLI mode on a macOS runner.
+- **Not tested automatically:** the tray menu itself and the OS notifications; the release workflow builds the macOS
+  bundle and runs its binary's CLI mode on a macOS runner.
+- **CI builds no package:** a branch push runs the Linux checks only (format, lint, tests, the Linux and Windows
+  compile, the smoke test); the Windows and macOS packages and the Mac-only checks run once, in the release workflow
+  of a tag. A release used to build every package three times (the master push, the tag push in CI, the release).
