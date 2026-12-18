@@ -49,7 +49,9 @@ A number is never issued twice. Gaps are possible (a request that fails after th
 
 ## GET /api/history
 
-Everyone's numbers, newest first. Query: `page` (from 1), `size` (1-100, default 20).
+Everyone's numbers, newest first. Query: `page` (from 1), `size` (1-100, default 20), `sort`: a column (`number`,
+`time`, `user`, `host`, `ip`, `client`), with `-` in front for descending; default `-number`. Equal values keep the
+newest first.
 
 ```json
 {"items": [{"number": "2026-0042", "...": "..."}], "page": 1, "size": 20, "total": 42}
@@ -65,4 +67,6 @@ The same, only the numbers of `username`.
 
 ## Web UI
 
-`<prefix>/`: the history table; `?user=jdoe` filters, `&page=2` pages.
+`<prefix>/`: the history table; `?user=jdoe` filters, `&page=2` pages, `&sort=user` sorts (a click on a column
+header). Today's times are relative ("12 seconds ago", "5 minutes ago"), older ones ISO 8601; the exact time is in
+the tooltip.

@@ -93,6 +93,17 @@ def test_history_spans_years(store, clock):
     assert [i.number for i in items] == ["2026-0001", "2025-0001"]
 
 
+def test_history_sort_spans_years(store, clock):
+    clock.now = datetime(2025, 12, 31, 23, 0, tzinfo=BUDAPEST)
+    issue(store, user="b")
+    clock.now = datetime(2026, 1, 1, 1, 0, tzinfo=BUDAPEST)
+    issue(store, user="a")
+    assert [i.number for i in store.history(sort="number")[0]] == ["2025-0001", "2026-0001"]
+    assert [i.number for i in store.history(sort="user")[0]] == ["2026-0001", "2025-0001"]
+    with pytest.raises(ValueError):
+        store.history(sort="n; DROP TABLE counter")
+
+
 def test_import_counter(store):
     store.import_counter(2026, 1234)
     assert issue(store).number == "2026-1235"

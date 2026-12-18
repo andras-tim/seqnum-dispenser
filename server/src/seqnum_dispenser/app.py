@@ -13,11 +13,12 @@ from starlette.routing import Mount, Route
 
 from seqnum_dispenser import __version__
 from seqnum_dispenser.config import Settings
-from seqnum_dispenser.storage import Issued, Store
+from seqnum_dispenser.storage import SORT_KEYS, Issued, Store
 
 NAME_PATTERN = r"^[A-Za-z0-9._-]{1,64}$"
 USER_AGENT_MAX = 256
 PAGE_SIZE_MAX = 100
+SORT_PATTERN = "^-?(" + "|".join(SORT_KEYS) + ")$"
 
 
 class RevalidatedStaticFiles(StaticFiles):
@@ -98,24 +99,30 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
             response.status_code = 200
         return _out(result.issued)
 
-    def _history(username: str | None, page: int, size: int) -> HistoryOut:
-        items, total = store.history(username=username, page=page, size=size)
+    def _history(username: str | None, page: int, size: int, sort: str) -> HistoryOut:
+        items, total = store.history(username=username, page=page, size=size, sort=sort)
         return HistoryOut(items=[_out(i) for i in items], page=page, size=size, total=total)
+
+    sort_query = Query(
+        pattern=SORT_PATTERN, description="a column, `-` in front for descending: " + ", ".join(SORT_KEYS)
+    )
 
     @app.get("/api/history", response_model=HistoryOut)
     def history(
         page: Annotated[int, Query(ge=1)] = 1,
         size: Annotated[int, Query(ge=1, le=PAGE_SIZE_MAX)] = 20,
+        sort: Annotated[str, sort_query] = "-number",
     ) -> Any:
-        return _history(None, page, size)
+        return _history(None, page, size, sort)
 
     @app.get("/api/history/{username}", response_model=HistoryOut)
     def user_history(
         username: Annotated[str, Path(pattern=NAME_PATTERN)],
         page: Annotated[int, Query(ge=1)] = 1,
         size: Annotated[int, Query(ge=1, le=PAGE_SIZE_MAX)] = 20,
+        sort: Annotated[str, sort_query] = "-number",
     ) -> Any:
-        return _history(username, page, size)
+        return _history(username, page, size, sort)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
