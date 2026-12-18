@@ -27,7 +27,8 @@ a Mac only (cgo with AppKit); CI builds and tests them on a macOS runner.
 
 - Server: the API, the storage (year change, retention, import, schema guard), and the race tests: threads and
   processes issuing at once never get the same number and `n` stays contiguous.
-- Web UI: the pure helpers in `static/lib.js` (query parsing, paging, time formatting).
-- Client: the API client against `httptest`, config, the tray controller with fakes (copy, notify, retry with the same
+- Web UI: the pure helpers in `static/lib.js` (query parsing, paging, time formatting, language choice), and that
+  every language has every key and placeholder of `lang/en.json`.
+- Client: the API client against `httptest`, config, the texts (every language has every key and placeholder), the tray controller with fakes (copy, notify, retry with the same
   key, busy guard), the icon encoders. The tray menu and the OS notifications are not tested automatically; the smoke
   test runs the real binary's CLI mode against the real server.
