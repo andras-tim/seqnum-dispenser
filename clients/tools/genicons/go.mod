@@ -8,6 +8,6 @@ require (
 )
 
 require (
-	golang.org/x/image v0.0.0-20211028202545-6944b10bf410 // indirect
+	golang.org/x/image v0.41.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 )
