@@ -9,94 +9,169 @@ import (
 	"os/exec"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
+
+	"github.com/godbus/dbus/v5"
+	"github.com/jezek/xgb"
+	"github.com/jezek/xgb/xproto"
+
+	"github.com/andras-tim/seqnum-dispenser/clients/internal/icon"
 )
 
-// A development fallback (Linux desktops): it uses the tools the session has, picked by the session type
-// (Wayland or X11), and tries the next one when a tool fails.
+// Linux (and other X11 / Wayland) desktops, through libraries, not command line tools:
+//   - notifications: the freedesktop Notifications D-Bus service, with the app's name and its icon;
+//   - clipboard: Klipper's D-Bus API where it runs (KDE, X11 or Wayland), otherwise the X11 CLIPBOARD selection,
+//     owned by this long-running process; Wayland desktops bridge it through Xwayland. A Wayland session with
+//     neither (no Klipper, no Xwayland) has no clipboard here.
 
-func initPlatform(string) error { return nil }
+var appName = "Sequence numbers" // replaced by Init with the name in the UI language
 
-// tool is a command line with the session it works in ("" = any).
-type tool struct {
-	session string
-	args    []string
-}
-
-var notifyTools = []tool{
-	{"", []string{"notify-send", "{title}", "{body}"}},
-	{"", []string{"kdialog", "--title", "{title}", "--passivepopup", "{body}", "5"}},
-	{"", []string{"zenity", "--notification", "--text", "{title}\n{body}"}},
-}
-
-var copyTools = []tool{
-	{"wayland", []string{"wl-copy"}},
-	{"x11", []string{"xclip", "-selection", "clipboard"}},
-	{"x11", []string{"xsel", "--clipboard", "--input"}},
-}
-
-// sessionType is "wayland", "x11" or "" from the session's environment.
-func sessionType(getenv func(string) string) string {
-	switch {
-	case getenv("WAYLAND_DISPLAY") != "":
-		return "wayland"
-	case getenv("DISPLAY") != "":
-		return "x11"
-	}
-	return strings.ToLower(getenv("XDG_SESSION_TYPE"))
-}
-
-// usable is the tools of this session that are installed, in order.
-func usable(tools []tool, session string, lookPath func(string) (string, error)) [][]string {
-	var out [][]string
-	for _, t := range tools {
-		if t.session != "" && t.session != session {
-			continue
-		}
-		if _, err := lookPath(t.args[0]); err == nil {
-			out = append(out, t.args)
-		}
-	}
-	return out
-}
-
-// run tries each usable tool until one succeeds; the error names what was tried.
-func run(tools []tool, fill func(string) string, stdin string) error {
-	session := sessionType(os.Getenv)
-	cmds := usable(tools, session, exec.LookPath)
-	if len(cmds) == 0 {
-		names := make([]string, 0, len(tools))
-		for _, t := range tools {
-			names = append(names, t.args[0])
-		}
-		return fmt.Errorf("none of %s is installed for the %q session", strings.Join(names, ", "), session)
-	}
-	var errs []error
-	for _, args := range cmds {
-		filled := make([]string, len(args))
-		for i, a := range args {
-			filled[i] = fill(a)
-		}
-		c := exec.Command(filled[0], filled[1:]...)
-		if stdin != "" {
-			c.Stdin = strings.NewReader(stdin)
-		}
-		if err := c.Run(); err != nil {
-			errs = append(errs, fmt.Errorf("%s: %w", args[0], err))
-			continue
-		}
-		return nil
-	}
-	return errors.Join(errs...)
+func initPlatform(name string) error {
+	appName = name
+	return nil
 }
 
 func notify(title, body string) error {
-	r := strings.NewReplacer("{title}", title, "{body}", body)
-	return run(notifyTools, r.Replace, "")
+	conn, err := dbus.SessionBus()
+	if err != nil {
+		return fmt.Errorf("session bus: %w", err)
+	}
+	img := icon.Image(64, icon.Light)
+	// image-data is (iiibiiay): width, height, rowstride, has alpha, bits per sample, channels, RGBA bytes
+	imageData := struct {
+		W, H, Stride int32
+		Alpha        bool
+		Bits, Chans  int32
+		Data         []byte
+	}{int32(img.Rect.Dx()), int32(img.Rect.Dy()), int32(img.Stride), true, 8, 4, img.Pix}
+	hints := map[string]dbus.Variant{"image-data": dbus.MakeVariant(imageData)}
+	obj := conn.Object("org.freedesktop.Notifications", "/org/freedesktop/Notifications")
+	return obj.Call("org.freedesktop.Notifications.Notify", 0,
+		appName, uint32(0), "", title, body, []string{}, hints, int32(-1)).Err
 }
 
 func copyText(text string) error {
-	return run(copyTools, func(s string) string { return s }, text)
+	var errs []error
+	if conn, err := dbus.SessionBus(); err == nil {
+		err = conn.Object("org.kde.klipper", "/klipper").
+			Call("org.kde.klipper.klipper.setClipboardContents", 0, text).Err
+		if err == nil {
+			return nil
+		}
+		errs = append(errs, fmt.Errorf("klipper: %w", err))
+	}
+	if err := x11Clipboard.set(text); err != nil {
+		return errors.Join(append(errs, fmt.Errorf("X11: %w", err))...)
+	}
+	return nil
+}
+
+// x11Owner serves the CLIPBOARD selection from an unmapped window while this process runs.
+type x11Owner struct {
+	mu   sync.Mutex
+	conn *xgb.Conn
+	win  xproto.Window
+	text string
+	atom map[string]xproto.Atom
+}
+
+var x11Clipboard x11Owner
+
+func (o *x11Owner) set(text string) error {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if o.conn == nil {
+		if err := o.open(); err != nil {
+			return err
+		}
+	}
+	o.text = text
+	xproto.SetSelectionOwner(o.conn, o.win, o.atom["CLIPBOARD"], xproto.TimeCurrentTime)
+	reply, err := xproto.GetSelectionOwner(o.conn, o.atom["CLIPBOARD"]).Reply()
+	if err != nil {
+		return err
+	}
+	if reply.Owner != o.win {
+		return errors.New("another client kept the clipboard")
+	}
+	return nil
+}
+
+func (o *x11Owner) open() error {
+	if os.Getenv("DISPLAY") == "" {
+		return errors.New("no DISPLAY (no X11 or Xwayland)")
+	}
+	conn, err := xgb.NewConn()
+	if err != nil {
+		return err
+	}
+	o.atom = map[string]xproto.Atom{}
+	for _, name := range []string{"CLIPBOARD", "TARGETS", "UTF8_STRING", "TEXT", "STRING"} {
+		r, err := xproto.InternAtom(conn, false, uint16(len(name)), name).Reply()
+		if err != nil {
+			conn.Close()
+			return err
+		}
+		o.atom[name] = r.Atom
+	}
+	win, err := xproto.NewWindowId(conn)
+	if err != nil {
+		conn.Close()
+		return err
+	}
+	root := xproto.Setup(conn).DefaultScreen(conn).Root
+	if err := xproto.CreateWindowChecked(conn, 0, win, root, 0, 0, 1, 1, 0,
+		xproto.WindowClassInputOnly, 0, 0, nil).Check(); err != nil {
+		conn.Close()
+		return err
+	}
+	o.conn, o.win = conn, win
+	go o.serve(conn)
+	return nil
+}
+
+// serve answers the paste requests: the list of formats, or the text as UTF-8.
+func (o *x11Owner) serve(conn *xgb.Conn) {
+	for {
+		ev, err := conn.WaitForEvent()
+		if ev == nil && err == nil {
+			o.mu.Lock()
+			o.conn = nil // the next copy opens a new connection
+			o.mu.Unlock()
+			return
+		}
+		req, ok := ev.(xproto.SelectionRequestEvent)
+		if !ok {
+			continue
+		}
+		o.mu.Lock()
+		text, atom := o.text, o.atom
+		o.mu.Unlock()
+		prop := req.Property
+		if prop == xproto.AtomNone {
+			prop = req.Target // an obsolete client
+		}
+		switch req.Target {
+		case atom["TARGETS"]:
+			targets := []xproto.Atom{atom["TARGETS"], atom["UTF8_STRING"], atom["TEXT"], atom["STRING"]}
+			data := make([]byte, 4*len(targets))
+			for i, a := range targets {
+				xgb.Put32(data[4*i:], uint32(a))
+			}
+			xproto.ChangeProperty(conn, xproto.PropModeReplace, req.Requestor, prop, xproto.AtomAtom, 32,
+				uint32(len(targets)), data)
+		case atom["UTF8_STRING"], atom["TEXT"], atom["STRING"]:
+			xproto.ChangeProperty(conn, xproto.PropModeReplace, req.Requestor, prop, req.Target, 8,
+				uint32(len(text)), []byte(text))
+		default:
+			prop = xproto.AtomNone // a format we do not have
+		}
+		reply := xproto.SelectionNotifyEvent{
+			Time: req.Time, Requestor: req.Requestor, Selection: req.Selection, Target: req.Target, Property: prop,
+		}
+		xproto.SendEvent(conn, false, req.Requestor, 0, string(reply.Bytes()))
+	}
 }
 
 func openURL(url string) error {
