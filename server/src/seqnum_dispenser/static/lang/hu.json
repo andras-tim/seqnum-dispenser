@@ -1,0 +1,17 @@
+{
+  "title": "Sorszámok",
+  "filter": "{{user}} sorszámai",
+  "everyone": "mindenki",
+  "col_number": "Sorszám",
+  "col_time": "Időpont",
+  "col_user": "Felhasználó",
+  "col_host": "Gép",
+  "col_ip": "IP-cím",
+  "col_client": "Kliens",
+  "pages": "Oldalak",
+  "newer": "← Újabbak",
+  "older": "Régebbiek →",
+  "page": "{{page}}. oldal / {{pages}}",
+  "empty": "Még nincs sorszám.",
+  "load_failed": "Nem sikerült betölteni az előzményeket: {{error}}"
+}

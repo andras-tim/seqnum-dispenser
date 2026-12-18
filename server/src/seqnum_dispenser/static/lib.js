@@ -48,3 +48,21 @@ export function formatTime(iso, timeZone) {
   const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
 }
+
+/** The languages with a lang/<lang>.json; the first one is the fallback. */
+export const LANGUAGES = ["en", "hu"];
+
+/** The first of the browser's (by default the OS's) preferred languages that the page has, e.g. "hu-HU" -> "hu". */
+export function pickLanguage(preferred, available = LANGUAGES) {
+  for (const tag of preferred ?? []) {
+    const primary = String(tag).toLowerCase().split(/[-_]/)[0];
+    if (available.includes(primary)) return primary;
+  }
+  return available[0];
+}
+
+/** A text with its `{{name}}` placeholders filled; a missing key shows itself. */
+export function translate(texts, key, vars = {}) {
+  const text = texts?.[key] ?? key;
+  return text.replace(/{{(\w+)}}/g, (whole, name) => (name in vars ? String(vars[name]) : whole));
+}

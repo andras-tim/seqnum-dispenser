@@ -88,6 +88,13 @@ def test_static_ui_is_served(client):
     assert client.get("/style.css").status_code == 200
 
 
+def test_ui_texts_are_served_in_utf8(client):
+    resp = client.get("/lang/hu.json")
+    assert resp.status_code == 200
+    assert resp.json()["title"] == "Sorszámok"
+    assert client.get("/lang/en.json").json()["title"] == "Sequence numbers"
+
+
 def test_root_path_serves_the_app_under_the_prefix(db_path, store):
     from fastapi.testclient import TestClient
 

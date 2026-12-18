@@ -1,6 +1,50 @@
-import { formatTime, historyUrl, pageCount, pageLink, parseQuery } from "./lib.js";
+import {
+  LANGUAGES,
+  formatTime,
+  historyUrl,
+  pageCount,
+  pageLink,
+  parseQuery,
+  pickLanguage,
+  translate,
+} from "./lib.js";
 
 const state = parseQuery(window.location.search);
+let texts = {};
+const t = (key, vars) => translate(texts, key, vars);
+
+/** Load the texts of the browser's language (English when that fails) and put them into the page. */
+async function localize() {
+  const preferred = pickLanguage(navigator.languages ?? [navigator.language]);
+  let lang = null;
+  for (const candidate of new Set([preferred, LANGUAGES[0]])) {
+    try {
+      const resp = await fetch(`lang/${candidate}.json`);
+      if (!resp.ok) continue;
+      texts = await resp.json();
+      lang = candidate;
+      break;
+    } catch {
+      // the next candidate
+    }
+  }
+  if (!lang) return;
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll("[data-i18n-aria-label]")) {
+    el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel));
+  }
+}
+
+/** "Numbers of {{user}}" with the user name in bold, wherever the language puts it. */
+function showFilter(user) {
+  const [before, after = ""] = (texts.filter ?? "Numbers of {{user}}").split("{{user}}");
+  const strong = document.createElement("strong");
+  strong.textContent = user;
+  document.getElementById("filter-text").replaceChildren(before, strong, after);
+  document.getElementById("filter").hidden = false;
+}
 
 function cell(text, className) {
   const td = document.createElement("td");
@@ -35,8 +79,8 @@ function render(data) {
     }),
   );
   const pages = pageCount(data.total);
-  document.getElementById("status").textContent = data.total ? "" : "No numbers yet.";
-  document.getElementById("page").textContent = `Page ${state.page} of ${pages}`;
+  document.getElementById("status").textContent = data.total ? "" : t("empty");
+  document.getElementById("page").textContent = t("page", { page: state.page, pages });
   const prev = document.getElementById("prev");
   const next = document.getElementById("next");
   prev.disabled = state.page <= 1;
@@ -46,16 +90,14 @@ function render(data) {
 }
 
 async function load() {
-  if (state.user) {
-    document.getElementById("filter").hidden = false;
-    document.getElementById("filter-user").textContent = state.user;
-  }
+  await localize();
+  if (state.user) showFilter(state.user);
   try {
     const resp = await fetch(historyUrl(state));
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     render(await resp.json());
   } catch (err) {
-    document.getElementById("status").textContent = `Could not load the history: ${err.message}`;
+    document.getElementById("status").textContent = t("load_failed", { error: err.message });
   }
 }
 
